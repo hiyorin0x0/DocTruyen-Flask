@@ -1,0 +1,177 @@
+<div class="account-toolbar">
+  <button (click)="back()" [attr.aria-label]="'Quay lại' | translate">‹</button>
+  <span>{{
+    (authService.isLoggedIn() ? 'Tài khoản của tôi' : mode === 'register' ? 'Đăng ký' : 'Đăng nhập')
+      | translate
+  }}</span>
+</div>
+<section class="account-page" [class.guest-page]="!authService.isLoggedIn()">
+  <img *ngIf="!authService.isLoggedIn()" class="account-decoration" src="/assets/girl.png" alt="" />
+  <p *ngIf="message" class="account-message" [class.error]="isError" role="status">
+    {{ message | translate }}
+  </p>
+  <ng-container *ngIf="authService.isLoggedIn() && mode !== 'reset'; else guest"
+    ><h1>{{ 'Tài khoản của tôi' | translate }}</h1>
+    <img
+      appImageFallback
+      class="account-avatar"
+      [src]="authService.currentUser?.avatar_url || '/assets/avatar_login.webp'"
+      [alt]="'Ảnh đại diện' | translate"
+    />
+    <p class="text-center text-sakura">{{ authService.currentUser?.email }}</p>
+    <form (ngSubmit)="saveProfile()">
+      <label
+        >{{ 'Tên hiển thị' | translate
+        }}<input [(ngModel)]="fullName" name="fullName" maxlength="100" required /></label
+      ><label
+        >{{ 'Ảnh đại diện (URL)' | translate
+        }}<input [(ngModel)]="avatar" name="avatar" maxlength="2048" /></label
+      ><label
+        >{{ 'Ngày sinh' | translate
+        }}<input type="date" [(ngModel)]="birthday" name="birthday" /></label
+      ><label
+        >{{ 'Giới tính' | translate
+        }}<select [(ngModel)]="gender" name="gender">
+          <option [ngValue]="null">{{ 'Chưa chọn' | translate }}</option>
+          <option [ngValue]="true">{{ 'Nam' | translate }}</option>
+          <option [ngValue]="false">{{ 'Nữ' | translate }}</option>
+        </select></label
+      ><button class="pill-button" [disabled]="loading">{{ 'Lưu hồ sơ' | translate }}</button>
+    </form>
+    <details>
+      <summary>{{ 'Đổi mật khẩu' | translate }}</summary>
+      <form (ngSubmit)="changePassword()">
+        <label
+          >{{ 'Mật khẩu hiện tại' | translate
+          }}<input
+            type="password"
+            autocomplete="current-password"
+            name="currentPassword"
+            [(ngModel)]="currentPassword"
+            required /></label
+        ><label
+          >{{ 'Mật khẩu mới' | translate
+          }}<input
+            type="password"
+            autocomplete="new-password"
+            name="newPassword"
+            [(ngModel)]="newPassword"
+            minlength="8"
+            maxlength="128"
+            required /></label
+        ><label
+          >{{ 'Nhập lại mật khẩu' | translate
+          }}<input
+            type="password"
+            autocomplete="new-password"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            required /></label
+        ><button class="pill-button" [disabled]="loading">{{ 'Đổi mật khẩu' | translate }}</button>
+      </form>
+    </details>
+    <nav>
+      <a
+        *ngIf="
+          authService.currentUser?.role === 'admin' || authService.currentUser?.role === 'editor'
+        "
+        routerLink="/admin"
+        >Quản trị nội dung ›</a
+      >
+      <a routerLink="/follow">{{ 'Thư viện ›' | translate }}</a
+      ><a routerLink="/settings">{{ 'Cài đặt ›' | translate }}</a
+      ><a routerLink="/offline">{{ 'Đọc offline ›' | translate }}</a>
+    </nav>
+    <button class="logout" (click)="onLogout()">{{ 'Đăng xuất' | translate }}</button></ng-container
+  >
+  <ng-template #guest
+    ><h1>
+      {{
+        (mode === 'login'
+          ? 'Đăng nhập'
+          : mode === 'register'
+            ? 'Đăng ký'
+            : mode === 'forgot'
+              ? 'Quên mật khẩu'
+              : 'Đặt lại mật khẩu'
+        ) | translate
+      }}
+    </h1>
+    <form (ngSubmit)="onSubmit()">
+      <label *ngIf="mode === 'register'"
+        >{{ 'Tên hiển thị' | translate
+        }}<input name="name" [(ngModel)]="fullName" maxlength="100" /></label
+      ><label *ngIf="mode !== 'reset'"
+        >{{ 'Email' | translate
+        }}<input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          autocomplete="email"
+          required /></label
+      ><label *ngIf="mode !== 'forgot'"
+        >{{ 'Mật khẩu' | translate
+        }}<input
+          [type]="showPassword ? 'text' : 'password'"
+          name="password"
+          [(ngModel)]="password"
+          [attr.autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
+          [minlength]="mode === 'login' ? 1 : 8"
+          maxlength="128"
+          required />
+        <button
+          type="button"
+          class="password-toggle"
+          (click)="showPassword = !showPassword"
+          [attr.aria-label]="(showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu') | translate"
+          [attr.aria-pressed]="showPassword"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+            <path *ngIf="!showPassword" d="m3 3 18 18" />
+          </svg></button
+      ></label>
+      <label *ngIf="mode === 'register' || mode === 'reset'"
+        >{{ 'Nhập lại mật khẩu' | translate
+        }}<input
+          type="password"
+          name="confirm"
+          [(ngModel)]="confirmPassword"
+          autocomplete="new-password"
+          required /></label
+      ><button class="pill-button" [disabled]="loading">
+        {{
+          (loading
+            ? 'Đang xử lý…'
+            : mode === 'login'
+              ? 'Đăng nhập'
+              : mode === 'register'
+                ? 'Tạo tài khoản'
+                : mode === 'forgot'
+                  ? 'Gửi liên kết đặt lại'
+                  : 'Lưu mật khẩu mới'
+          ) | translate
+        }}
+      </button>
+    </form>
+    <div *ngIf="mode === 'login' && providers.length" class="oauth-buttons">
+      <a
+        *ngFor="let provider of providers"
+        [attr.href]="provider.enabled ? '/api/auth/oauth/' + provider.id + '/start' : null"
+        [attr.aria-disabled]="!provider.enabled"
+        >{{ provider.id === 'google' ? 'Google' : 'X / Twitter'
+        }}{{ (provider.enabled ? '' : ' · Chưa cấu hình') | translate }}</a
+      >
+    </div>
+    <div class="account-links">
+      <button *ngIf="mode !== 'login'" (click)="setMode('login')">
+        {{ 'Đăng nhập' | translate }}</button
+      ><button *ngIf="mode === 'login'" (click)="setMode('register')">
+        {{ 'Tạo tài khoản' | translate }}</button
+      ><button *ngIf="mode === 'login' && recoveryEnabled" (click)="setMode('forgot')">
+        {{ 'Quên mật khẩu?' | translate }}</button
+      ><a routerLink="/settings">{{ 'Cài đặt' | translate }}</a>
+    </div></ng-template
+  >
+</section>

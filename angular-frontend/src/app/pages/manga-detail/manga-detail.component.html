@@ -1,0 +1,97 @@
+<div *ngIf="loading" class="page-state" role="status">
+  <img appImageFallback src="/assets/sakura.png" class="sakura-spinner" alt="" />{{
+    'Đang tải truyện…' | translate
+  }}
+</div>
+<div *ngIf="error" class="page-state">
+  <p>{{ error | translate }}</p>
+  <a routerLink="/" class="pill-button">{{ 'Trang chủ' | translate }}</a>
+</div>
+<article *ngIf="!loading && manga" class="detail-page">
+  <div
+    class="detail-backdrop"
+    [style.background-image]="'url(' + manga.cover_image_url + ')'"
+  ></div>
+  <section class="detail-heading">
+    <img appImageFallback class="detail-poster" [src]="manga.cover_image_url" [alt]="manga.title" />
+    <div class="detail-info">
+      <h1>{{ manga.title }}</h1>
+      <p>{{ manga.author || 'Đang cập nhật tác giả' | translate }}</p>
+      <p class="detail-status">
+        {{ manga.status }}
+        <span>· {{ manga.chapters?.length || 0 }} {{ 'chương' | translate }}</span>
+      </p>
+      <div class="detail-tags">
+        <a
+          *ngFor="let genre of manga.genres.split(',')"
+          routerLink="/genre"
+          [queryParams]="{ g: genre.trim() }"
+          >{{ genre.trim() }}</a
+        >
+      </div>
+    </div>
+  </section>
+  <p class="detail-description">{{ manga.description }}</p>
+  <div class="detail-actions">
+    <a
+      *ngIf="lastRead as history"
+      class="pill-button"
+      [routerLink]="['/comic', manga.id, 'chap-' + history.chapterId]"
+      >{{ 'Đọc tiếp ·' | translate }} {{ history.chapterTitle }}</a
+    >
+    <button class="pill-button" (click)="readFirstChapter()" [disabled]="!manga.chapters?.length">
+      {{ '▷ Đọc ngay' | translate }}</button
+    ><button class="follow-button" [class.followed]="isFollowed" (click)="toggleFollow()">
+      {{ (isFollowed ? '♥ Đã theo dõi' : '♡ Theo dõi') | translate }}
+    </button>
+  </div>
+  <section class="chapters-section">
+    <div class="chapters-heading">
+      <h2>
+        {{ 'Danh sách chương' | translate }}<small>({{ manga.chapters?.length || 0 }})</small>
+      </h2>
+      <input
+        [attr.aria-label]="'Tìm số hoặc tên chương' | translate"
+        [(ngModel)]="chapterSearch"
+        [placeholder]="'Tìm số chương…' | translate"
+      />
+    </div>
+    <div class="chapter-list">
+      <a
+        *ngFor="let chap of filteredChapters"
+        [routerLink]="['/comic', manga.id, 'chap-' + chap.id]"
+        ><span>{{ chap.title || 'Chương ' + chap.chapter_number | translate }}</span
+        ><small *ngIf="chap.created_at">{{ chap.created_at | date: 'dd/MM/yyyy' }}</small
+        ><span>›</span></a
+      >
+    </div>
+    <p *ngIf="!filteredChapters.length" class="py-10 text-center text-gray-400">
+      {{ 'Không tìm thấy chương phù hợp.' | translate }}
+    </p>
+  </section>
+  <details class="my-8 p-4 bg-dark-card rounded-xl">
+    <summary>{{ 'Tải nhiều chương để đọc offline' | translate }}</summary>
+    <div class="flex flex-wrap gap-4 my-4">
+      <label *ngFor="let c of manga.chapters"
+        ><input
+          type="checkbox"
+          [checked]="selectedChapters.has(c.id)"
+          (change)="selectChapter(c.id, $any($event.target).checked)"
+        />
+        {{ 'Chương' | translate }} {{ c.chapter_number }}</label
+      >
+    </div>
+    <button
+      class="pill-button"
+      [disabled]="!selectedChapters.size || batchDownloading || offline.busy()"
+      (click)="downloadSelected()"
+    >
+      {{ 'Tải các chương đã chọn' | translate }}</button
+    ><button *ngIf="batchDownloading" (click)="cancelDownload()" class="ml-4">
+      {{ 'Tạm dừng' | translate }}
+    </button>
+    <p class="text-sm text-sakura my-3" role="status">{{ downloadMessage | translate }}</p>
+    <p *ngIf="batchDownloading" class="text-xs">{{ offline.progress() | translate }}</p>
+  </details>
+  <app-comments [mangaId]="manga.id"></app-comments>
+</article>

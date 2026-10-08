@@ -1,0 +1,1 @@
+{"name": "Raiku", "short_name": "Raiku", "start_url": "/", "display": "standalone", "background_color": "#111319", "theme_color": "#111319", "icons": [{"src": "/assets/app_icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}

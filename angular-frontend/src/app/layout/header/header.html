@@ -1,0 +1,367 @@
+<header
+  class="h-[58px] bg-[#111319]/90 backdrop-blur-md fixed top-0 inset-x-0 z-50 flex items-center px-3 sm:px-4"
+>
+  <!-- NORMAL HEADER (Desktop, or Mobile when not searching) -->
+  <ng-container *ngIf="!isMobileSearchOpen">
+    <!-- Menu Toggle Button (3 lines hamburger) -->
+    <button
+      (click)="onToggleMenu()"
+      class="p-2 mr-2 text-gray-300 hover:text-white rounded-full hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer"
+      [title]="'Mở menu' | translate"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+        ></path>
+      </svg>
+    </button>
+
+    <!-- Logo: Raiku with original Caveat cursive font and app icon -->
+    <a routerLink="/" class="flex items-end gap-1 cursor-pointer select-none group mr-4">
+      <img
+        src="/assets/app_icon.png"
+        class="w-10 h-10 rounded-full group-hover:scale-105 transition-transform"
+        alt="Raiku logo"
+      />
+      <span
+        class="text-[25px] font-normal text-sakura tracking-wide"
+        style="font-family: 'Caveat', cursive"
+        >Raiku</span
+      >
+    </a>
+
+    <!-- Spacer -->
+    <div class="flex-1"></div>
+
+    <!-- Right Side: Search Bar + Actions -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Desktop Search Bar with Live Results Dropdown -->
+      <div class="relative hidden lg:block w-[220px] md:w-[320px]">
+        <form (submit)="$event.preventDefault(); submitSearch()">
+          <div
+            class="flex items-center bg-transparent rounded-full border border-white/10 focus-within:border-sakura/50 h-[38px] px-3.5 transition-all"
+          >
+            <input
+              type="text"
+              [(ngModel)]="searchQuery"
+              (input)="onSearchInput()"
+              (focus)="isSearchFocused = true"
+              (blur)="onSearchBlur()"
+              [attr.aria-label]="'Tìm kiếm truyện' | translate"
+              name="searchQuery"
+              [placeholder]="'Tìm kiếm truyện...' | translate"
+              class="flex-1 bg-transparent text-sm text-gray-200 outline-none placeholder-gray-400"
+            />
+
+            <button
+              type="submit"
+              [attr.aria-label]="'Tìm kiếm' | translate"
+              class="text-gray-400 hover:text-sakura transition-colors pl-2 flex items-center justify-center cursor-pointer"
+            >
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Live Search Results Dropdown (Desktop) -->
+        <div
+          *ngIf="isSearchFocused && searchResults.length > 0"
+          class="absolute top-[46px] right-0 w-[320px] bg-dark-card border border-white/10 rounded-2xl shadow-2xl p-2 z-50 max-h-[400px] overflow-y-auto"
+        >
+          <div class="px-3 py-1.5 text-xs text-gray-400 font-medium">
+            {{ 'Gợi ý tìm kiếm' | translate }}
+          </div>
+          <div
+            *ngFor="let m of searchResults"
+            (mousedown)="selectManga(m.id)"
+            class="flex items-center gap-3 p-2 hover:bg-white/10 rounded-xl cursor-pointer transition-colors"
+          >
+            <img
+              [src]="m.cover_image_url"
+              class="w-10 h-14 object-cover rounded-lg flex-shrink-0"
+              [alt]="m.title"
+            />
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-white truncate">{{ m.title }}</p>
+              <p class="text-xs text-gray-400 truncate">{{ m.author }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Search Button (Opens full-screen mobile search bar) -->
+      <button
+        (click)="openMobileSearch()"
+        class="lg:hidden p-2 text-gray-300 hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+        [title]="'Tìm kiếm' | translate"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+          ></path>
+        </svg>
+      </button>
+
+      <a
+        routerLink="/follow"
+        class="hidden sm:flex p-2 text-gray-300 hover:text-sakura"
+        [title]="'Yêu thích' | translate"
+        ><svg
+          class="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
+          /></svg
+      ></a>
+      <a
+        routerLink="/history"
+        class="hidden sm:flex p-2 text-gray-300 hover:text-sakura"
+        [title]="'Lịch sử' | translate"
+        ><svg
+          class="w-6 h-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          viewBox="0 0 24 24"
+        >
+          <path d="M3 11a9 9 0 1 1 2 7M3 4v7h7m2-5v6l4 2" /></svg
+      ></a>
+      <!-- Notify Button & Dropdown -->
+      <div class="relative">
+        <button
+          (click)="toggleNotifications()"
+          class="p-2 text-gray-300 hover:text-white rounded-full hover:bg-white/10 transition-colors relative cursor-pointer"
+          [title]="'Thông báo' | translate"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"
+            ></path>
+          </svg>
+          <span
+            *ngIf="unreadCount > 0"
+            class="absolute top-1.5 right-1.5 w-2 h-2 bg-sakura rounded-full ring-2 ring-dark-page"
+          ></span>
+        </button>
+
+        <!-- Notification Dropdown -->
+        <div
+          *ngIf="showNotifications"
+          class="absolute top-[48px] right-0 w-[300px] sm:w-[340px] bg-dark-card border border-white/10 rounded-2xl shadow-2xl p-4 z-50"
+        >
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span>{{ 'Thông báo' | translate }}</span>
+              <span
+                *ngIf="unreadCount > 0"
+                class="px-1.5 py-0.5 bg-sakura text-white text-[10px] font-bold rounded-full"
+                >{{ unreadCount }}</span
+              >
+            </h3>
+            <button (click)="markAllAsRead()" class="text-[11px] text-sakura hover:underline">
+              {{ 'Đã đọc hết' | translate }}
+            </button>
+          </div>
+
+          <p *ngIf="!notifications.length" class="py-5 text-sm text-gray-400">
+            {{
+              (authService.isLoggedIn()
+                ? 'Chưa có chương mới từ truyện bạn theo dõi.'
+                : 'Đăng nhập để nhận thông báo chương mới.'
+              ) | translate
+            }}
+          </p>
+          <p *ngIf="notices.error()" class="text-sakura text-xs">
+            {{ notices.error() | translate }}
+          </p>
+          <div class="divide-y divide-white/5 max-h-[320px] overflow-y-auto mt-2">
+            <div
+              *ngFor="let n of notifications"
+              (click)="openNotice(n)"
+              role="button"
+              tabindex="0"
+              (keydown.enter)="openNotice(n)"
+              class="py-2.5 px-2 hover:bg-white/5 rounded-xl transition-colors"
+            >
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-semibold text-white">{{ n.title }}</h4>
+                <span class="text-[10px] text-gray-500">{{ n.time | date: 'dd/MM HH:mm' }}</span>
+              </div>
+              <p class="text-xs text-gray-300 mt-0.5">{{ n.desc }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Profile Avatar Button -->
+      <a
+        routerLink="/account"
+        class="p-1.5 text-gray-300 hover:text-white rounded-full hover:bg-white/10 transition-colors flex items-center justify-center cursor-pointer group"
+        [title]="'Tài khoản' | translate"
+      >
+        <img
+          *ngIf="authService.isLoggedIn()"
+          [src]="authService.currentUser?.avatar_url || '/assets/avatar_login.webp'"
+          class="w-7 h-7 rounded-full object-cover border border-sakura shadow-md"
+        />
+
+        <!-- Clean, Professional User Avatar Icon -->
+        <svg
+          *ngIf="!authService.isLoggedIn()"
+          class="w-7 h-7 text-gray-300 group-hover:text-sakura transition-colors"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"
+          ></path>
+        </svg>
+      </a>
+    </div>
+  </ng-container>
+
+  <!-- EXPANDED MOBILE SEARCH HEADER (Matching Raiku AppHeaderSearchMB.vue) -->
+  <ng-container *ngIf="isMobileSearchOpen">
+    <div class="w-full flex items-center gap-2">
+      <!-- Back / Close Search Button -->
+      <button
+        (click)="closeMobileSearch()"
+        class="p-2 text-gray-300 hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer flex-shrink-0"
+        [title]="'Đóng tìm kiếm' | translate"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M15.75 19.5L8.25 12l7.5-7.5"
+          ></path>
+        </svg>
+      </button>
+
+      <!-- Full-width Search Input Pill -->
+      <form (submit)="$event.preventDefault(); submitSearch()" class="flex-1 min-w-0">
+        <div
+          class="flex items-center bg-[#242731] rounded-full border border-white/10 focus-within:border-sakura h-[38px] px-3.5 transition-all w-full"
+        >
+          <input
+            #mobileInput
+            type="text"
+            [(ngModel)]="searchQuery"
+            (input)="onSearchInput()"
+            [attr.aria-label]="'Tìm kiếm truyện' | translate"
+            name="mobileSearchQuery"
+            [placeholder]="'Tìm kiếm truyện tranh...' | translate"
+            class="flex-1 min-w-0 bg-transparent text-sm text-gray-100 outline-none placeholder-gray-400"
+          />
+
+          <!-- Clear Button -->
+          <button
+            *ngIf="searchQuery"
+            type="button"
+            (click)="searchQuery = ''; searchResults = []; onSearchInput()"
+            class="text-gray-400 hover:text-white p-1 mr-1 flex items-center justify-center cursor-pointer"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            [attr.aria-label]="'Tìm kiếm' | translate"
+            class="text-gray-400 hover:text-sakura transition-colors pl-1 flex items-center justify-center cursor-pointer"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Mobile Search Suggestions Overlay -->
+    <div
+      *ngIf="searchResults.length > 0"
+      class="fixed top-[58px] inset-x-0 h-[calc(100dvh-58px)] bg-dark-page/95 backdrop-blur-md p-4 overflow-y-auto z-50"
+    >
+      <div class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3">
+        {{ 'Kết quả gợi ý' | translate }}
+      </div>
+      <div class="space-y-2">
+        <div
+          *ngFor="let m of searchResults"
+          (click)="selectManga(m.id)"
+          class="flex items-center gap-3 p-2.5 bg-dark-card hover:bg-white/10 rounded-2xl cursor-pointer transition-colors border border-white/5"
+        >
+          <img
+            [src]="m.cover_image_url"
+            class="w-12 h-16 object-cover rounded-xl flex-shrink-0"
+            [alt]="m.title"
+          />
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-white truncate">{{ m.title }}</p>
+            <p class="text-xs text-sakura mt-0.5">{{ m.genres }}</p>
+            <p class="text-xs text-gray-400 mt-0.5 truncate">{{ m.author }}</p>
+          </div>
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5l7 7-7 7"
+            ></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</header>

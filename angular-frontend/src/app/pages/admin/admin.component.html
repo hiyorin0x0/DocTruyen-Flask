@@ -1,0 +1,505 @@
+<section class="cms">
+  <header class="cms-heading">
+    <div>
+      <p class="eyebrow">RAIKU • QUẢN TRỊ</p>
+      <h1>Thư viện của bạn</h1>
+      <p>Quản lý truyện và ảnh trên server</p>
+    </div>
+    <a routerLink="/">Xem website ↗</a>
+  </header>
+  <nav class="cms-tabs" aria-label="Quản trị">
+    <button
+      [class.active]="tab() === 'overview'"
+      (click)="switchTab('overview')"
+      [disabled]="busy()"
+    >
+      Tổng quan
+    </button>
+    <button [class.active]="tab() === 'catalog'" (click)="switchTab('catalog')" [disabled]="busy()">
+      Truyện & chương
+    </button>
+    <button
+      [class.active]="tab() === 'comments'"
+      (click)="switchTab('comments')"
+      [disabled]="busy()"
+    >
+      Bình luận
+    </button>
+    <button
+      *ngIf="auth.currentUser?.role === 'admin'"
+      [class.active]="tab() === 'users'"
+      (click)="switchTab('users')"
+      [disabled]="busy()"
+    >
+      Tài khoản
+    </button>
+    <button
+      *ngIf="auth.currentUser?.role === 'admin'"
+      [class.active]="tab() === 'audit'"
+      (click)="switchTab('audit')"
+      [disabled]="busy()"
+    >
+      Nhật ký
+    </button>
+  </nav>
+  <p *ngIf="error()" class="notice error" role="alert">
+    {{ error() }}
+    <button *ngIf="manga()" (click)="openManga(manga()!.id)" [disabled]="busy()">
+      Tải lại dữ liệu
+    </button>
+  </p>
+  <p *ngIf="message()" class="notice" role="status">{{ message() }}</p>
+  <p *ngIf="busy()" class="loading" role="status">Đang xử lý…</p>
+  <ng-container *ngIf="tab() === 'overview' && dashboard() as d">
+    <div class="stats">
+      <article>
+        <span>Truyện</span><strong>{{ d.mangas }}</strong
+        ><small>{{ d.published }} đã xuất bản</small>
+      </article>
+      <article>
+        <span>Chương</span><strong>{{ d.chapters }}</strong
+        ><small>Trong thư viện</small>
+      </article>
+      <article>
+        <span>Độc giả</span><strong>{{ d.users }}</strong
+        ><small>Tài khoản đăng ký</small>
+      </article>
+      <article>
+        <span>Ảnh trên server</span><strong>{{ d.media }}</strong
+        ><small>{{ d.media_bytes / 1048576 | number: '1.1-1' }} MB</small>
+      </article>
+    </div>
+    <article class="panel welcome">
+      <h2>Xuất bản một bộ truyện</h2>
+      <ol>
+        <li>Tạo truyện nháp và điền thông tin.</li>
+        <li>Tải ảnh bìa, tạo chương và tải ảnh các trang.</li>
+        <li>Kiểm tra thứ tự trang, xuất bản chương rồi xuất bản truyện.</li>
+      </ol>
+      <button class="primary" (click)="switchTab('catalog')" [disabled]="busy()">
+        Quản lý truyện →
+      </button>
+    </article>
+  </ng-container>
+  <ng-container *ngIf="tab() !== 'overview'">
+    <form class="filters" (ngSubmit)="search()">
+      <input
+        [(ngModel)]="q"
+        name="q"
+        aria-label="Tìm trong quản trị"
+        placeholder="Tìm kiếm…"
+        [disabled]="busy()"
+      /><select
+        *ngIf="tab() === 'catalog'"
+        [(ngModel)]="state"
+        name="state"
+        aria-label="Lọc trạng thái"
+        [disabled]="busy()"
+      >
+        <option value="all">Tất cả đang dùng</option>
+        <option value="published">Đã xuất bản</option>
+        <option value="draft">Bản nháp</option>
+        <option value="archived">Thùng rác</option></select
+      ><button [disabled]="busy()">Tìm kiếm</button><span>{{ total() }} mục</span>
+    </form>
+  </ng-container>
+  <ng-container *ngIf="tab() === 'catalog'">
+    <form class="create-row" (ngSubmit)="createManga()">
+      <input
+        [(ngModel)]="newTitle"
+        name="newTitle"
+        maxlength="255"
+        required
+        placeholder="Tên truyện mới"
+        aria-label="Tên truyện mới"
+        [disabled]="busy()"
+      /><button class="primary" [disabled]="busy() || !newTitle.trim()">+ Thêm truyện</button>
+    </form>
+    <div class="workspace">
+      <aside class="catalog-list panel">
+        <button
+          *ngFor="let row of rows()"
+          class="catalog-row"
+          [class.selected]="manga()?.id === row.id"
+          (click)="openManga(row.id)"
+          [disabled]="busy()"
+        >
+          <img
+            appImageFallback
+            [src]="row.cover_image_url || '/assets/not_found.svg'"
+            alt=""
+          /><span
+            ><strong>{{ row.title }}</strong
+            ><small
+              >{{ row.chapter_count }} chương ·
+              {{ row.archived ? 'Thùng rác' : row.published ? 'Đã xuất bản' : 'Bản nháp' }}</small
+            ></span
+          ><span>›</span>
+        </button>
+        <p *ngIf="!rows().length && !busy()" class="empty">Chưa có truyện trong danh sách này.</p>
+      </aside>
+      <div class="editor" *ngIf="manga() as m; else chooseManga">
+        <article class="panel">
+          <div class="section-heading">
+            <h2>Thông tin truyện</h2>
+            <span class="badge">{{
+              m.archived ? 'Thùng rác' : m.published ? 'Đã xuất bản' : 'Bản nháp'
+            }}</span>
+          </div>
+          <form (ngSubmit)="saveManga()">
+            <div class="cover-editor">
+              <img
+                appImageFallback
+                [src]="form.cover_image_url || '/assets/not_found.svg'"
+                alt="Ảnh bìa"
+              />
+              <div>
+                <label class="upload"
+                  >Tải ảnh bìa<input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                    (change)="uploadCover($event)"
+                    [disabled]="busy()"
+                /></label>
+                <p>Ảnh được lưu trên server. JPEG, PNG, WebP, GIF, AVIF; tối đa 20 MB/ảnh.</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label
+                >Tên truyện<input
+                  [(ngModel)]="form.title"
+                  name="title"
+                  maxlength="255"
+                  required
+                  [disabled]="busy()" /></label
+              ><label
+                >Tác giả<input
+                  [(ngModel)]="form.author"
+                  name="author"
+                  maxlength="100"
+                  [disabled]="busy()" /></label
+              ><label
+                >Thể loại<input
+                  [(ngModel)]="form.genres"
+                  name="genres"
+                  maxlength="255"
+                  placeholder="Hành Động, Phiêu Lưu…"
+                  [disabled]="busy()" /></label
+              ><label
+                >Trạng thái<select [(ngModel)]="form.status" name="status" [disabled]="busy()">
+                  <option>Đang tiến hành</option>
+                  <option>Hoàn thành</option>
+                  <option>Tạm ngưng</option>
+                  <option
+                    *ngIf="!['Đang tiến hành', 'Hoàn thành', 'Tạm ngưng'].includes(form.status)"
+                  >
+                    {{ form.status }}
+                  </option>
+                </select></label
+              >
+            </div>
+            <label
+              >Mô tả<textarea
+                [(ngModel)]="form.description"
+                name="description"
+                rows="5"
+                maxlength="100000"
+                [disabled]="busy()"
+              ></textarea>
+            </label>
+            <div class="actions">
+              <button class="primary" [disabled]="busy()">Lưu thay đổi</button
+              ><button
+                type="button"
+                *ngIf="!m.archived"
+                (click)="saveManga({ published: !m.published })"
+                [disabled]="busy()"
+              >
+                {{ m.published ? 'Chuyển về nháp' : 'Xuất bản truyện' }}</button
+              ><button
+                type="button"
+                *ngIf="m.archived"
+                (click)="saveManga({ archived: false })"
+                [disabled]="busy()"
+              >
+                Khôi phục truyện</button
+              ><button
+                type="button"
+                *ngIf="!m.archived"
+                class="danger"
+                (click)="pendingArchive.set('manga')"
+                [disabled]="busy()"
+              >
+                Đưa vào thùng rác</button
+              ><a *ngIf="m.published && !m.archived" [routerLink]="['/comic', m.id]"
+                >Xem truyện ↗</a
+              >
+            </div>
+          </form>
+        </article>
+        <article class="panel">
+          <h2>Danh sách chương</h2>
+          <form class="create-chapter" (ngSubmit)="createChapter()">
+            <label
+              >Số chương<input
+                type="number"
+                min="0"
+                step="0.1"
+                name="newChapterNumber"
+                [(ngModel)]="newChapterNumber"
+                required
+                [disabled]="busy()" /></label
+            ><label
+              >Tên chương<input
+                name="newChapterTitle"
+                [(ngModel)]="newChapterTitle"
+                maxlength="255"
+                required
+                [disabled]="busy()" /></label
+            ><button [disabled]="busy() || !newChapterTitle.trim()">+ Thêm chương</button>
+          </form>
+          <button
+            *ngFor="let c of m.chapters"
+            class="chapter-row"
+            [class.selected]="chapter()?.id === c.id"
+            (click)="openChapter(c.id)"
+            [disabled]="busy()"
+          >
+            <span>{{ c.chapter_number }} · {{ c.title }}</span
+            ><small
+              >{{ c.page_count }} trang ·
+              {{ c.archived ? 'Thùng rác' : c.published ? 'Đã xuất bản' : 'Nháp' }}</small
+            ><span>Chỉnh sửa ›</span>
+          </button>
+          <p *ngIf="!m.chapters?.length" class="empty">Chưa có chương.</p>
+        </article>
+        <article class="panel" *ngIf="chapter() as c">
+          <div class="section-heading">
+            <h2>Biên tập chương {{ c.chapter_number }}</h2>
+            <span class="badge">{{
+              c.archived ? 'Thùng rác' : c.published ? 'Đã xuất bản' : 'Nháp'
+            }}</span>
+          </div>
+          <div class="form-grid">
+            <label
+              >Số chương<input
+                type="number"
+                min="0"
+                step="0.1"
+                [(ngModel)]="chapterNumber"
+                aria-label="Số chương đang sửa"
+                [disabled]="busy()" /></label
+            ><label
+              >Tên chương<input
+                [(ngModel)]="chapterTitle"
+                maxlength="255"
+                aria-label="Tên chương đang sửa"
+                [disabled]="busy()"
+            /></label>
+          </div>
+          <div class="actions">
+            <label class="upload"
+              >+ Tải ảnh các trang<input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                (change)="uploadPages($event)"
+                [disabled]="busy()" /></label
+            ><span>{{ images().length }} trang</span>
+          </div>
+          <p class="hint">
+            Ảnh mới được xếp theo tên file (1, 2, 10…). Dùng mũi tên để đổi thứ tự; bấm Lưu chương
+            để áp dụng.
+          </p>
+          <div class="page-grid">
+            <article *ngFor="let image of images(); let i = index">
+              <img
+                appImageFallback
+                [src]="image.image_url"
+                [alt]="'Trang ' + (i + 1)"
+                loading="lazy"
+              />
+              <div>
+                <strong>{{ i + 1 }}</strong
+                ><button
+                  (click)="movePage(i, -1)"
+                  [disabled]="busy() || i === 0"
+                  [attr.aria-label]="'Đưa trang ' + (i + 1) + ' lên trước'"
+                >
+                  ←</button
+                ><button
+                  (click)="movePage(i, 1)"
+                  [disabled]="busy() || i === images().length - 1"
+                  [attr.aria-label]="'Đưa trang ' + (i + 1) + ' ra sau'"
+                >
+                  →</button
+                ><button
+                  class="danger"
+                  (click)="removePage(i)"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'Bỏ trang ' + (i + 1)"
+                >
+                  ×
+                </button>
+              </div>
+            </article>
+          </div>
+          <div class="actions">
+            <button class="primary" (click)="saveChapter()" [disabled]="busy()">Lưu chương</button
+            ><button
+              *ngIf="!c.archived"
+              (click)="saveChapter({ published: !c.published })"
+              [disabled]="busy()"
+            >
+              {{ c.published ? 'Chuyển chương về nháp' : 'Xuất bản chương' }}</button
+            ><button
+              *ngIf="c.archived"
+              (click)="saveChapter({ archived: false })"
+              [disabled]="busy()"
+            >
+              Khôi phục chương</button
+            ><button
+              *ngIf="!c.archived"
+              class="danger"
+              (click)="pendingArchive.set('chapter')"
+              [disabled]="busy()"
+            >
+              Đưa chương vào thùng rác
+            </button>
+          </div>
+        </article>
+      </div>
+      <ng-template #chooseManga
+        ><article class="panel empty-editor">
+          <h2>Chọn một truyện để biên tập</h2>
+          <p>Hoặc thêm truyện mới để bắt đầu xây dựng thư viện.</p>
+        </article></ng-template
+      >
+    </div>
+  </ng-container>
+  <article class="panel table-wrap" *ngIf="tab() === 'users'">
+    <table>
+      <thead>
+        <tr>
+          <th>Độc giả</th>
+          <th>Vai trò</th>
+          <th>Phân quyền</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of users()">
+          <td>
+            <strong>{{ u.name || 'Độc giả' }}</strong
+            ><small>{{ u.email }}</small>
+          </td>
+          <td>
+            {{
+              u.role === 'admin'
+                ? 'Quản trị viên'
+                : u.role === 'editor'
+                  ? 'Biên tập viên'
+                  : 'Độc giả'
+            }}
+          </td>
+          <td>
+            <select
+              #role
+              [value]="u.role"
+              [disabled]="busy() || u.id === auth.currentUser?.id"
+              aria-label="Vai trò tài khoản"
+            >
+              <option value="reader">Độc giả</option>
+              <option value="editor">Biên tập viên</option>
+              <option value="admin">Quản trị viên</option></select
+            ><button
+              (click)="pendingRole.set({ user: u, role: role.value })"
+              [disabled]="busy() || u.id === auth.currentUser?.id"
+            >
+              Áp dụng
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+  <div class="comment-list" *ngIf="tab() === 'comments'">
+    <article class="panel" *ngFor="let c of comments()">
+      <div class="section-heading">
+        <strong>{{ c.manga_title }}</strong
+        ><span class="badge" *ngIf="c.hidden">Đã ẩn</span>
+      </div>
+      <small>{{ c.email }}</small>
+      <p>{{ c.body }}</p>
+      <button (click)="moderate(c)" [disabled]="busy()">
+        {{ c.hidden ? 'Hiện lại bình luận' : 'Ẩn bình luận' }}
+      </button>
+    </article>
+    <p *ngIf="!comments().length && !busy()" class="empty">Chưa có bình luận.</p>
+  </div>
+  <article class="panel table-wrap" *ngIf="tab() === 'audit'">
+    <table>
+      <thead>
+        <tr>
+          <th>Thời gian</th>
+          <th>Tài khoản</th>
+          <th>Thao tác</th>
+          <th>Nội dung</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let a of audit()">
+          <td>{{ a.created_at + 'Z' | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ a.email }}</td>
+          <td>{{ auditLabel(a.action) }}</td>
+          <td class="identifier" [title]="a.target_title">{{ a.target_title }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+  <div class="pagination" *ngIf="tab() !== 'overview' && pages() > 1">
+    <button (click)="paginate(-1)" [disabled]="busy() || page() <= 1">← Trước</button
+    ><span>{{ page() }} / {{ pages() }}</span
+    ><button (click)="paginate(1)" [disabled]="busy() || page() >= pages()">Sau →</button>
+  </div>
+</section>
+<div
+  class="modal-backdrop"
+  *ngIf="pendingArchive() || pendingRole() || pendingDiscard()"
+  role="presentation"
+>
+  <section class="confirm panel" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">
+      {{
+        pendingDiscard()
+          ? 'Có thay đổi chưa lưu'
+          : pendingRole()
+            ? 'Thay đổi quyền tài khoản?'
+            : 'Đưa vào thùng rác?'
+      }}
+    </h2>
+    <p *ngIf="pendingDiscard()">
+      Bỏ thay đổi chưa lưu và tiếp tục? Nội dung đã lưu trên server sẽ được giữ nguyên.
+    </p>
+    <p *ngIf="pendingArchive()">
+      Nội dung sẽ được ẩn khỏi độc giả. Bạn có thể khôi phục trong trang quản trị.
+    </p>
+    <p *ngIf="pendingRole() as r">
+      {{ r.user.email }} →
+      {{ r.role === 'admin' ? 'Quản trị viên' : r.role === 'editor' ? 'Biên tập viên' : 'Độc giả' }}
+    </p>
+    <div class="actions">
+      <button
+        (click)="pendingArchive.set(null); pendingRole.set(null); pendingDiscard.set(null)"
+        [disabled]="busy()"
+      >
+        Hủy</button
+      ><button
+        class="primary"
+        (click)="pendingDiscard() ? discardChanges() : pendingRole() ? applyRole() : archive()"
+        [disabled]="busy()"
+      >
+        Xác nhận
+      </button>
+    </div>
+  </section>
+</div>

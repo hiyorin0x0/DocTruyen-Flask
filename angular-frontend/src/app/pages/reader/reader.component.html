@@ -1,0 +1,190 @@
+<div class="reader-shell" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+  <header class="reader-top" *ngIf="showTools">
+    <a [routerLink]="['/comic', mangaId]" [attr.aria-label]="'Quay lại chi tiết' | translate">‹</a>
+    <div class="reader-title">
+      <strong>{{ manga?.title || 'Đang tải…' | translate }}</strong
+      ><small>{{ chapter?.title }}</small>
+    </div>
+    <select
+      [attr.aria-label]="'Chọn chương' | translate"
+      [ngModel]="chapter?.id"
+      (change)="onChapterChange($event)"
+    >
+      <option *ngFor="let c of manga?.chapters" [value]="c.id">
+        {{ c.title || 'Chương ' + c.chapter_number | translate }}
+      </option></select
+    ><button
+      (click)="showSettings = !showSettings"
+      [attr.aria-label]="'Cài đặt trình đọc' | translate"
+    >
+      ⚙
+    </button>
+  </header>
+  <section
+    *ngIf="showSettings"
+    class="reader-settings"
+    [attr.aria-label]="'Cài đặt trình đọc' | translate"
+  >
+    <h2>{{ 'Cài đặt trình đọc' | translate }}</h2>
+    <label
+      >{{ 'Chế độ đọc' | translate
+      }}<select [ngModel]="settings.value().mode" (ngModelChange)="modeChanged($event)">
+        <option value="vertical">{{ 'Cuộn dọc' | translate }}</option>
+        <option value="single">{{ 'Từng trang' | translate }}</option>
+        <option value="double">{{ 'Hai trang' | translate }}</option>
+      </select></label
+    >
+    <label
+      >{{ 'Hướng đọc' | translate
+      }}<select
+        [ngModel]="settings.value().direction"
+        (ngModelChange)="settings.update({ direction: $event })"
+      >
+        <option value="ltr">{{ 'Trái → phải' | translate }}</option>
+        <option value="rtl">{{ 'Phải → trái' | translate }}</option>
+      </select></label
+    >
+    <label
+      >{{ 'Độ rộng' | translate }} {{ settings.value().width }}px<input
+        type="range"
+        min="320"
+        max="1600"
+        step="20"
+        [ngModel]="settings.value().width"
+        (ngModelChange)="settings.update({ width: +$event })"
+    /></label>
+    <label
+      >{{ 'Thu phóng' | translate }} {{ settings.value().zoom }}%<input
+        type="range"
+        min="50"
+        max="200"
+        step="5"
+        [ngModel]="settings.value().zoom"
+        (ngModelChange)="settings.update({ zoom: +$event })"
+    /></label>
+    <label
+      >{{ 'Độ sáng' | translate }} {{ settings.value().brightness }}%<input
+        type="range"
+        min="30"
+        max="100"
+        [ngModel]="settings.value().brightness"
+        (ngModelChange)="settings.update({ brightness: +$event })"
+    /></label>
+    <label
+      ><input
+        type="checkbox"
+        [ngModel]="settings.value().autoNext"
+        (ngModelChange)="settings.update({ autoNext: $event })"
+      />
+      {{ 'Tự sang chương khi hết trang' | translate }}</label
+    >
+    <div class="reader-actions">
+      <button (click)="fullscreen()">{{ 'Toàn màn hình' | translate }}</button
+      ><button *ngIf="settings.value().mode === 'vertical'" (click)="toggleAutoScroll()">
+        {{ (autoScroll ? 'Dừng cuộn' : 'Tự cuộn') | translate }}</button
+      ><button
+        *ngIf="manga && chapter"
+        [disabled]="offline.busy()"
+        (click)="offline.download(manga, chapter)"
+      >
+        {{ 'Tải chương offline' | translate }}</button
+      ><button *ngIf="offline.busy()" (click)="offline.cancel()">{{ 'Hủy tải' | translate }}</button
+      ><a routerLink="/offline">{{ 'Đã tải xuống' | translate }}</a>
+    </div>
+    <p role="status">{{ offline.progress() | translate }}</p>
+    <button (click)="showSettings = false">{{ 'Đóng' | translate }}</button>
+  </section>
+  <div *ngIf="loading" class="page-state" role="status">{{ 'Đang tải chương…' | translate }}</div>
+  <div *ngIf="error" class="page-state" role="alert">
+    <p>{{ error | translate }}</p>
+    <a routerLink="/offline">{{ 'Mở thư viện offline' | translate }}</a
+    ><a [routerLink]="['/comic', mangaId]">{{ 'Quay lại truyện' | translate }}</a>
+  </div>
+  <main
+    *ngIf="!loading && chapter"
+    class="reader-pages"
+    [style.max-width.px]="(settings.value().width * settings.value().zoom) / 100"
+    [style.filter]="'brightness(' + settings.value().brightness + '%)'"
+  >
+    <ng-container *ngIf="settings.value().mode === 'vertical'; else paged"
+      ><div
+        *ngFor="let img of pages; let i = index"
+        [id]="'reader-page-' + i"
+        [attr.data-reader-page]="i"
+      >
+        <img
+          #pageImage
+          [src]="img.image_url"
+          [alt]="('Trang' | translate) + ' ' + (i + 1)"
+          [loading]="i < 2 || (restoreTarget !== null && i <= restoreTarget) ? 'eager' : 'lazy'"
+          (load)="imageLoaded(i)"
+          (error)="imageFailed(i)"
+        /><button *ngIf="imageErrors.has(i)" (click)="retryImage(pageImage, i)">
+          {{ 'Ảnh trang' | translate }} {{ i + 1 }} {{ 'chưa tải được — Thử lại' | translate }}
+        </button>
+      </div></ng-container
+    >
+    <ng-template #paged
+      ><div class="page-spread" [class.rtl]="settings.value().direction === 'rtl'">
+        <div *ngFor="let img of spread; let i = index">
+          <img
+            #pageImage
+            [src]="img.image_url"
+            [alt]="('Trang' | translate) + ' ' + (page + i + 1)"
+            (error)="imageFailed(page + i)"
+          /><button *ngIf="imageErrors.has(page + i)" (click)="retryImage(pageImage, page + i)">
+            {{ 'Thử tải lại ảnh' | translate }}
+          </button>
+        </div>
+      </div>
+      <div class="page-buttons">
+        <button (click)="movePage(-1)" [disabled]="page === 0">
+          {{ 'Trang trước' | translate }}</button
+        ><span>{{ page + 1 }} / {{ pages.length }}</span
+        ><button
+          (click)="movePage(1)"
+          [disabled]="
+            page + (settings.value().mode === 'double' ? 2 : 1) >= pages.length &&
+            !(settings.value().autoNext && nextChapter)
+          "
+        >
+          Trang sau
+        </button>
+      </div></ng-template
+    >
+    <p *ngIf="!pages.length" class="page-state">
+      {{ 'Chương này chưa có trang truyện.' | translate }}
+    </p>
+    <div class="reader-end">
+      <p>{{ 'Hết chương' | translate }} {{ chapter.chapter_number }}</p>
+      <button *ngIf="nextChapter" class="pill-button" (click)="goToChapter(nextChapter.id)">
+        {{ 'Chương tiếp theo ›' | translate }}</button
+      ><a [routerLink]="['/comic', mangaId]">{{ 'Danh sách chương' | translate }}</a>
+    </div>
+  </main>
+  <footer *ngIf="showTools && chapter" class="reader-bottom">
+    <button [disabled]="!prevChapter" (click)="prevChapter && goToChapter(prevChapter.id)">
+      {{ '‹ Chương trước' | translate }}</button
+    ><label
+      >{{ 'Trang' | translate }}
+      <input
+        [attr.aria-label]="'Đi đến trang' | translate"
+        type="number"
+        min="1"
+        [max]="pages.length"
+        [ngModel]="page + 1"
+        (ngModelChange)="setPage($event - 1)"
+      />/{{ pages.length }}</label
+    ><button (click)="scrollToTop()" [attr.aria-label]="'Lên đầu trang' | translate">↑</button
+    ><button [disabled]="!nextChapter" (click)="nextChapter && goToChapter(nextChapter.id)">
+      {{ 'Chương tiếp ›' | translate }}
+    </button>
+  </footer>
+  <button
+    class="toggle-tools"
+    (click)="showTools = !showTools"
+    [attr.aria-label]="(showTools ? 'Ẩn thanh công cụ' : 'Hiện thanh công cụ') | translate"
+  >
+    {{ showTools ? '⌄' : '⌃' }}
+  </button>
+</div>

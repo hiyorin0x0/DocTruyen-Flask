@@ -1,0 +1,212 @@
+.account-page {
+  position: relative;
+  isolation: isolate;
+  max-width: 460px;
+  margin: 32px auto;
+  padding: 24px;
+  background: #1c1e24;
+  border: 1px solid #ffffff10;
+  border-radius: 20px;
+}
+.account-toolbar {
+  display: none;
+}
+.account-decoration {
+  position: absolute;
+  width: 100%;
+  top: -25%;
+  left: 0;
+  filter: blur(20px);
+  z-index: -1;
+  pointer-events: none;
+}
+.guest-page {
+  max-width: 450px;
+  background: #111319;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 0 24px 12px #00000026;
+  padding: 24px 48px;
+  margin: 16px auto;
+}
+.guest-page:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 60px;
+  width: 104px;
+  height: 104px;
+  background: linear-gradient(90deg, #00ffd9, #00d0ff);
+  filter: blur(43px);
+  opacity: 0.4;
+  z-index: -1;
+}
+.account-page.guest-page h1 {
+  text-align: left;
+  font-size: 20px;
+  margin: 0 -8px 20px;
+  font-weight: 400;
+}
+.account-page.guest-page label {
+  position: relative;
+  margin: 28px 0;
+  color: #d1d5db;
+}
+.account-page.guest-page input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #ffffff70;
+  border-radius: 0;
+  padding: 5px 0;
+  margin: 0;
+  outline-offset: 2px;
+}
+.account-page.guest-page input:focus {
+  border-color: var(--sakura);
+}
+.password-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  padding: 4px;
+  color: #d1d5db;
+}
+.password-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+.account-page.guest-page input[name='password'] {
+  padding-right: 36px;
+}
+.guest-page .account-links {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff1a;
+}
+.account-brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font: 32px Caveat;
+  color: var(--sakura);
+}
+.account-brand img {
+  width: 45px;
+}
+.account-page h1 {
+  text-align: center;
+  font-size: 23px;
+  margin: 16px 0;
+}
+.account-avatar {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--sakura);
+  margin: 20px auto;
+}
+.account-page label {
+  display: block;
+  font-size: 13px;
+  margin: 16px 0;
+}
+.account-page input,
+.account-page select {
+  display: block;
+  width: 100%;
+  background: #111319;
+  border: 1px solid #ffffff20;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 6px;
+}
+.account-page input:focus {
+  border-color: var(--sakura);
+}
+form > .pill-button {
+  width: 100%;
+  margin: 8px 0;
+}
+.account-message {
+  font-size: 13px;
+  padding: 12px;
+  background: #f27fb510;
+  border-radius: 10px;
+  margin: 16px 0;
+  color: var(--sakura);
+}
+.account-message.error {
+  color: #fca5a5;
+}
+.account-links {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--sakura);
+  margin-top: 22px;
+}
+.account-page nav a {
+  display: block;
+  padding: 14px 0;
+  border-bottom: 1px solid #ffffff10;
+}
+.account-page details {
+  margin: 24px 0;
+}
+.logout {
+  margin-top: 24px;
+  color: #fca5a5;
+}
+@media (max-width: 599px) {
+  .account-page {
+    margin: 20px 12px;
+  }
+}
+@media (max-width: 1023px) {
+  .account-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 50px;
+    padding: 0 16px;
+    background: #111319;
+    font-size: 20px;
+  }
+  .account-toolbar button {
+    width: 32px;
+    font-size: 32px;
+  }
+  .account-page {
+    max-width: 600px;
+    margin: 0 auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 24px 32px;
+  }
+  .account-page h1,
+  .account-decoration,
+  .guest-page:before {
+    display: none;
+  }
+}
+.oauth-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.oauth-buttons a {
+  border: 1px solid #ffffff25;
+  border-radius: 24px;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+.oauth-buttons [aria-disabled='true'] {
+  opacity: 0.45;
+}

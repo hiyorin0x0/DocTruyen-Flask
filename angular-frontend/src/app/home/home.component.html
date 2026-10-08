@@ -1,0 +1,112 @@
+<div *ngIf="loading" class="page-state" role="status">
+  <img appImageFallback class="sakura-spinner" src="/assets/sakura.png" alt="" />{{
+    'Đang tải truyện…' | translate
+  }}
+</div>
+<div *ngIf="!loading && !mangas.length" class="page-state">
+  <img appImageFallback src="/assets/not_found.svg" width="160" alt="" />
+  <p>{{ 'Chưa tải được danh sách truyện.' | translate }}</p>
+  <button class="pill-button" (click)="ngOnInit()">{{ 'Thử lại' | translate }}</button>
+</div>
+<div *ngIf="!loading && mangas.length" class="home-page">
+  <section
+    *ngIf="currentSlider as manga"
+    class="hero"
+    [attr.aria-label]="'Truyện nổi bật' | translate"
+    (mouseenter)="pauseSlider()"
+    (mouseleave)="startSlider()"
+    (focusin)="pauseSlider()"
+  >
+    <div
+      class="hero-backdrop"
+      [style.background-image]="'url(' + manga.cover_image_url + ')'"
+    ></div>
+    <a class="hero-art" [routerLink]="['/comic', manga.id]"
+      ><img appImageFallback [src]="manga.cover_image_url" [alt]="manga.title"
+    /></a>
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+      <a class="hero-mobile-cover" [routerLink]="['/comic', manga.id]"
+        ><img appImageFallback [src]="manga.cover_image_url" [alt]="manga.title"
+      /></a>
+      <div class="hero-info">
+        <a [routerLink]="['/comic', manga.id]"
+          ><h1>{{ manga.title }}</h1></a
+        >
+        <p class="hero-author">{{ manga.author }}</p>
+        <div class="hero-meta">
+          <span class="quality">{{ 'HOT' | translate }}</span
+          ><span>{{ manga.status }}</span>
+        </div>
+        <p class="hero-genres">{{ manga.genres }}</p>
+        <p class="hero-description">{{ manga.description }}</p>
+      </div>
+      <button
+        class="pill-button hero-read"
+        (click)="readFirstChapter(manga)"
+        [disabled]="openingChapter"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l14-8z" /></svg
+        >{{ (openingChapter ? 'Đang mở…' : 'Đọc ngay') | translate }}
+      </button>
+    </div>
+    <div class="hero-controls">
+      <button [attr.aria-label]="'Truyện trước' | translate" (click)="selectSlide(sliderIndex - 1)">
+        ‹</button
+      ><button
+        *ngFor="let s of sliders; let i = index"
+        class="slide-dot"
+        [class.active]="i === sliderIndex"
+        [attr.aria-label]="'Xem ' + s.title"
+        [attr.aria-pressed]="i === sliderIndex"
+        (click)="selectSlide(i)"
+      ></button
+      ><button
+        [attr.aria-label]="'Truyện tiếp theo' | translate"
+        (click)="selectSlide(sliderIndex + 1)"
+      >
+        ›
+      </button>
+    </div>
+  </section>
+  <p *ngIf="readError" class="text-center text-sakura" role="alert">{{ readError | translate }}</p>
+  <div class="home-sections">
+    <section class="hot-section">
+      <div class="section-heading">
+        <h2>{{ 'Hot trong ngày' | translate }}</h2>
+        <a routerLink="/trending">{{ 'Xem tất cả ›' | translate }}</a>
+      </div>
+      <div class="hot-track">
+        <div *ngFor="let group of hotGroups" class="hot-group">
+          <a *ngFor="let manga of group" class="hot-card" [routerLink]="['/comic', manga.id]"
+            ><div class="hot-cover">
+              <img
+                appImageFallback
+                [src]="manga.cover_image_url"
+                [alt]="manga.title"
+                loading="lazy"
+              /><span>{{
+                (manga.latest_chapter
+                  ? 'Chương ' + manga.latest_chapter.chapter_number
+                  : manga.status
+                ) | translate
+              }}</span>
+            </div>
+            <div class="hot-info">
+              <h3>{{ manga.title }}</h3>
+              <p>{{ manga.author }}</p>
+              <small>{{ manga.genres }}</small>
+              <p class="hot-description">{{ manga.description }}</p>
+            </div></a
+          >
+        </div>
+      </div>
+    </section>
+    <section class="updates-section">
+      <h2 class="sakura-title">{{ 'Mới cập nhật' | translate }}</h2>
+      <div class="manga-grid">
+        <app-manga-card *ngFor="let manga of recentMangas" [manga]="manga"></app-manga-card>
+      </div>
+    </section>
+  </div>
+</div>
