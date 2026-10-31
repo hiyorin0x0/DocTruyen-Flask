@@ -25,6 +25,7 @@ package "1. Tài khoản và xác thực" {
     --
     updated_at : DATETIME
     full_name : VARCHAR(100)
+    bio : TEXT [PLANNED, <=500 chars]
     avatar_url : TEXT
     genre : BOOLEAN
     birthday : DATE
@@ -299,6 +300,11 @@ note right of read_events
   visitor lưu SHA-256 của JWT identity hoặc X-Reader-Id.
   Đây không phải FK tới users.
   UNIQUE(chapter_id, visitor, day) chống đếm trùng lượt đọc/ngày.
+end note
+
+note bottom of profiles
+  bio là cột đã chốt bổ sung bằng migration ở bước triển khai tiếp theo.
+  Không thêm username: email dùng để đăng nhập, full_name là tên hiển thị.
 end note
 
 note bottom of mangas
