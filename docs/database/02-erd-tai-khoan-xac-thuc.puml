@@ -1,0 +1,109 @@
+@startuml
+title ERD CHI TIẾT - TÀI KHOẢN, VAI TRÒ VÀ XÁC THỰC
+left to right direction
+skinparam linetype ortho
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam entity {
+  BackgroundColor #F8FAFD
+  BorderColor #365B86
+  FontColor #172B4D
+}
+hide circle
+
+entity "users" as users {
+  id : VARCHAR(36) [PK, UUID]
+  --
+  email : VARCHAR(120) [UNIQUE, NOT NULL]
+  password_hash : VARCHAR(256) [NOT NULL]
+  created_at : DATETIME [DEFAULT UTC NOW]
+}
+
+entity "profiles" as profiles {
+  id : VARCHAR(36) [PK, FK -> users.id]
+  --
+  updated_at : DATETIME
+  full_name : VARCHAR(100)
+  avatar_url : TEXT
+  genre : BOOLEAN
+  birthday : DATE
+}
+
+entity "staff_roles" as staff_roles {
+  user_id : VARCHAR(36) [PK, FK -> users.id]
+  --
+  role : VARCHAR(20) [NOT NULL]
+}
+
+entity "password_resets" as password_resets {
+  digest : VARCHAR(64) [PK]
+  --
+  user_id : VARCHAR(36) [FK -> users.id, NOT NULL]
+  expires_at : DATETIME [NOT NULL]
+  used : BOOLEAN [NOT NULL, DEFAULT FALSE]
+}
+
+entity "revoked_tokens" as revoked_tokens {
+  jti : VARCHAR(64) [PK]
+}
+
+entity "oauth_identities" as oauth_identities {
+  provider : VARCHAR(20) [PK]
+  subject : VARCHAR(255) [PK]
+  --
+  user_id : VARCHAR(36) [FK -> users.id, NOT NULL]
+}
+
+entity "oauth_states" as oauth_states {
+  digest : VARCHAR(64) [PK]
+  --
+  provider : VARCHAR(20) [NOT NULL]
+  verifier : VARCHAR(128) [NOT NULL]
+  expires_at : DATETIME [NOT NULL]
+}
+
+entity "oauth_tickets" as oauth_tickets {
+  digest : VARCHAR(64) [PK]
+  --
+  user_id : VARCHAR(36) [FK -> users.id, NOT NULL]
+  expires_at : DATETIME [NOT NULL]
+}
+
+users ||--o| profiles : "profile"
+users ||--o| staff_roles : "role override"
+users ||--o{ password_resets : "reset links"
+users ||--o{ oauth_identities : "linked provider accounts"
+users ||--o{ oauth_tickets : "temporary login tickets"
+
+note right of staff_roles
+  Không có bảng Role độc lập.
+  Nếu không có bản ghi staff_roles,
+  hàm staff_role() trả về reader.
+  Bản ghi ở đây dùng cho editor / admin.
+end note
+
+note right of revoked_tokens
+  JWT jti bị thu hồi khi logout.
+  Bảng này chỉ lưu jti, không lưu user_id.
+  JWTManager blocklist callback kiểm tra bảng.
+end note
+
+note right of password_resets
+  Backend lưu SHA-256 digest, không lưu token gốc.
+  Token gốc được gửi trong URL email.
+  Hết hạn sau 30 phút và chỉ được dùng một lần.
+end note
+
+note bottom of oauth_states
+  Bảng lưu state digest và PKCE verifier
+  trong lúc xác thực bên thứ ba.
+  Không có FK tới users vì người dùng có thể
+  chưa được tạo hoặc liên kết khi OAuth bắt đầu.
+end note
+
+note bottom of users
+  Đây là schema hiện tại trong backend/app/models.py.
+  Jira có nhắc username và bio nhưng model hiện
+  chưa có hai trường này.
+end note
+@enduml
