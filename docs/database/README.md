@@ -8,6 +8,7 @@ Bộ tài liệu phục vụ Jira task `PTPMCN-42` – **Tuần 5 - Thiết kế
 2. `02-erd-tai-khoan-xac-thuc.puml` – ERD tập trung User, Profile, StaffRole, JWT blocklist, Password Reset và OAuth.
 3. `03-data-dictionary.md` – Từ điển dữ liệu, PK/FK/unique/index và quan hệ giữa các module.
 4. `04-api-tai-khoan-xac-thuc.md` – API contract cho đăng ký, đăng nhập, đăng xuất, profile, password, OAuth và role admin.
+5. `05-quyet-dinh-thiet-ke.md` – quy ước đã chốt giữa Jira và code, cùng checklist phần sẽ bổ sung trong giai đoạn triển khai tiếp theo.
 
 ## Quy ước thiết kế đã chốt
 
@@ -18,6 +19,7 @@ Bộ tài liệu phục vụ Jira task `PTPMCN-42` – **Tuần 5 - Thiết kế
 - `staff_roles` lưu quyền bổ sung; nếu không có bản ghi, role là `reader`.
 - Giữ đúng mô hình hiện hữu: Follow/History chứa mã truyện dạng TEXT theo nguồn; `genres` hiện là VARCHAR chứ chưa có bảng riêng.
 - Các file ERD mô tả schema hiện tại cùng phần bổ sung đã chốt cho target schema; mọi field chưa có trong `main` đều được gắn nhãn planned.
+- Jira Story PTPMCN-7 đến PTPMCN-13 và Task PTPMCN-42, PTPMCN-47 đã được đồng bộ theo các quyết định này.
 
 ## Nguồn đối chiếu
 
