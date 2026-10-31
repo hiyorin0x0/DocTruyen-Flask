@@ -24,6 +24,7 @@ entity "profiles" as profiles {
   --
   updated_at : DATETIME
   full_name : VARCHAR(100)
+  bio : TEXT [PLANNED, <=500 chars]
   avatar_url : TEXT
   genre : BOOLEAN
   birthday : DATE
@@ -102,8 +103,13 @@ note bottom of oauth_states
 end note
 
 note bottom of users
-  Đây là schema hiện tại trong backend/app/models.py.
-  Jira có nhắc username và bio nhưng model hiện
-  chưa có hai trường này.
+  Email là định danh đăng nhập; không có username riêng.
+  Profile.full_name được dùng làm tên hiển thị.
+  full_name tùy chọn khi đăng ký.
+end note
+
+note bottom of profiles
+  bio TEXT (tối đa 500 ký tự) là phần bổ sung đã chốt
+  cho migration triển khai tiếp theo; chưa có trong main hiện tại.
 end note
 @enduml
