@@ -275,12 +275,14 @@ note bottom of follow
   manga_id KHÔNG phải FK tới mangas.id.
   Bảng giữ ID truyện theo source_id để hỗ trợ
   cả dữ liệu nguồn ngoài và thư viện trung tâm.
+  UNIQUE(manga_id, user_id) ngăn theo dõi trùng.
 end note
 
 note bottom of history_manga
   manga_id và last_ch_id là TEXT, không phải FK.
   history_chapter.h_manga_id mới là FK tới history_manga.id;
   ep_id được lưu dưới dạng ID chương theo nguồn.
+  Index: (manga_id, user_id, source_id).
 end note
 
 note bottom of revoked_tokens
@@ -293,14 +295,10 @@ note right of chapters
   đảm bảo số chương không trùng trong một truyện.
 end note
 
-note right of follow
-  UNIQUE(manga_id, user_id)
-  ngăn một user theo dõi trùng cùng mã truyện.
-end note
-
-note bottom of history_manga
-  Index: (manga_id, user_id, source_id).
-  Các mã truyện/chương được giữ theo nguồn dữ liệu.
+note right of read_events
+  visitor lưu SHA-256 của JWT identity hoặc X-Reader-Id.
+  Đây không phải FK tới users.
+  UNIQUE(chapter_id, visitor, day) chống đếm trùng lượt đọc/ngày.
 end note
 
 note bottom of mangas
