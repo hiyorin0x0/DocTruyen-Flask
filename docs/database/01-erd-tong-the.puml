@@ -92,7 +92,6 @@ package "2. Truyện và nội dung đọc" {
     created_at : DATETIME
     title : VARCHAR(255)
     chapter_number : FLOAT [NOT NULL]
-    UQ(manga_id, chapter_number)
   }
 
   entity "chapter_images" as chapter_images {
@@ -131,7 +130,6 @@ package "3. Thư viện cá nhân và trình đọc" {
     manga_id : TEXT [NOT NULL]
     user_id : VARCHAR(36) [FK -> users.id]
     source_id : TEXT
-    UQ(manga_id, user_id)
   }
 
   entity "history_manga" as history_manga {
@@ -148,7 +146,6 @@ package "3. Thư viện cá nhân và trình đọc" {
     last_ch_id : TEXT
     last_ch_name : TEXT
     last_ch_param : TEXT
-    IX(manga_id, user_id, source_id)
   }
 
   entity "history_chapter" as history_chapter {
@@ -266,7 +263,6 @@ manga_comments ||--o{ comment_likes : "1 - 0..N"
 users ||--o{ comment_likes : "1 - 0..N"
 users ||--o{ manga_ratings : "1 - 0..N"
 mangas ||--o{ manga_ratings : "1 - 0..N"
-users ||--o{ read_events : "visitor có thể là user id"
 mangas ||--o{ read_events : "1 - 0..N"
 chapters ||--o{ read_events : "1 - 0..N"
 manga_comments ||--o| comment_moderation : "1 - 0..1"
@@ -290,6 +286,21 @@ end note
 note bottom of revoked_tokens
   Chỉ có jti làm PK; không có user_id FK.
   oauth_states cũng là bảng tạm độc lập, không FK tới users.
+end note
+
+note right of chapters
+  UNIQUE(manga_id, chapter_number)
+  đảm bảo số chương không trùng trong một truyện.
+end note
+
+note right of follow
+  UNIQUE(manga_id, user_id)
+  ngăn một user theo dõi trùng cùng mã truyện.
+end note
+
+note bottom of history_manga
+  Index: (manga_id, user_id, source_id).
+  Các mã truyện/chương được giữ theo nguồn dữ liệu.
 end note
 
 note bottom of mangas
