@@ -52,6 +52,8 @@
      + avatar_url?: string
      + birthday?: string | null
      + genre?: boolean | null
+     + bio?: string | null
+     + created_at?: string
      + role?: reader | editor | admin
    }
 
@@ -127,6 +129,7 @@
      + avatar_url: Text
      + genre: Boolean
      + birthday: Date
+     + bio: Text [PLANNED]
    }
 
    class RevokedToken <<entity>> {
@@ -217,13 +220,16 @@
  end note
 
  note right of User
-   Registration hiện lưu email + password_hash;
-   full_name nằm trong Profile. Không có cột username.
+   Email là định danh đăng nhập; không có cột username.
+   full_name trong Profile là tên hiển thị. Khi đăng ký,
+   full_name được phép bỏ trống.
  end note
 
  note bottom of Profile
-   Model hiện không có trường bio / giới thiệu bản thân.
-   genre là Boolean; birthday là Date.
+   bio TEXT (tối đa 500 ký tự) là trường đã chốt bổ sung
+   bằng migration ở giai đoạn triển khai tiếp theo.
+   genre là Boolean (nhãn giao diện: giới tính); birthday là Date.
+   User.created_at đã tồn tại; sẽ bổ sung vào DTO/serializer.
  end note
 
  note bottom of RevokedToken
