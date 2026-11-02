@@ -1,0 +1,34 @@
+@startuml 04-sd-lich-su-tim-kiem
+title SD-03 Lịch sử tìm kiếm
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+actor "Thành viên" as DG
+participant "Giao diện (Web)" as UI
+participant "StoryController" as SC
+participant "StoryService" as SS
+participant "Repository / CSDL" as SR
+DG -> UI : Nhấn vào ô tìm kiếm (ô trống)
+UI -> SC : getHistory(userId)
+SC -> SS : getHistory(userId)
+SS -> SR : findRecentKeywords(userId, 5)
+SR --> SS : 5 từ khóa gần nhất
+SS --> UI : danh sách từ khóa
+UI --> DG : Hiển thị tìm kiếm gần đây
+alt xóa một từ khóa
+  DG -> UI : Nhấn ✕ trên từ khóa
+  UI -> SC : deleteHistory(keywordId)
+  SC -> SS : deleteHistory(keywordId)
+  SS -> SR : deleteKeyword(keywordId)
+  SR --> UI : thành công
+  UI --> DG : Cập nhật danh sách
+else xóa tất cả
+  DG -> UI : Nhấn Xóa tất cả lịch sử
+  UI -> SC : clearHistory(userId)
+  SC -> SS : clearHistory(userId)
+  SS -> SR : deleteAll(userId)
+  SR --> UI : thành công
+  UI --> DG : Hiển thị danh sách trống
+end
+@enduml

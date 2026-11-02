@@ -1,0 +1,30 @@
+@startuml 01-use-case-kham-pha-tim-kiem
+title Use Case - Module Khám phá & tìm kiếm truyện
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+left to right direction
+actor "Độc giả" as DG
+actor "Thành viên\n(kế thừa Độc giả)" as TV
+DG <|-- TV
+rectangle "Module Khám phá & tìm kiếm truyện" {
+  usecase "UC01 Xem danh sách thể loại" as UC01
+  usecase "UC02 Xem truyện theo thể loại" as UC02
+  usecase "UC03 Xem mục mới / hot / hoàn thành" as UC03
+  usecase "UC04 Tìm kiếm truyện theo từ khóa" as UC04
+  usecase "UC05 Lọc truyện" as UC05
+  usecase "UC06 Sắp xếp kết quả" as UC06
+  usecase "UC07 Gợi ý tìm kiếm tự động" as UC07
+  usecase "UC08 Xem / xóa lịch sử tìm kiếm" as UC08
+}
+DG --> UC01
+DG --> UC02
+DG --> UC03
+DG --> UC04
+DG --> UC05
+DG --> UC06
+TV --> UC08
+UC07 .> UC04 : <<extend>>
+UC08 .> UC04 : <<extend>>
+@enduml
