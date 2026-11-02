@@ -1,0 +1,34 @@
+@startuml
+skinparam shadowing false
+title Theo dõi và xem danh sách yêu thích
+actor "Độc giả" as U
+participant "Angular" as A
+participant "MangaService" as S
+database "Bộ nhớ trình duyệt" as L
+participant "Flask API" as F
+database "Cơ sở dữ liệu" as D
+U -> A : Bấm Theo dõi / Đang theo dõi
+A -> S : toggleFollow(mangaId)
+S -> L : Lưu danh sách theo chủ sở hữu
+S --> A : Cập nhật nút và danh sách yêu thích
+alt Khách
+note over S,L : Không gửi yêu cầu đồng bộ.
+else Thành viên
+S -> L : Xếp thao tác với trạng thái followed mới nhất
+opt Có mạng
+S -> F : PUT /api/library/follow/{id} + JWT
+alt Truyện công khai, yêu cầu hợp lệ
+F -> D : Thêm nếu chưa có / xóa nếu đã có
+F --> S : followed
+S -> L : Xóa thao tác đã đồng bộ
+S -> F : GET /api/library sau khi hết hàng đợi
+F --> S : follows, history của tài khoản
+else Lỗi API / mạng
+S --> A : Chưa đồng bộ; giữ thao tác để thử lại
+end
+end
+end
+U -> A : Mở Truyện yêu thích (Theo dõi)
+A -> S : Lấy danh mục và danh sách mã theo dõi
+A --> U : Hiện các truyện khớp hoặc trạng thái rỗng
+@enduml
