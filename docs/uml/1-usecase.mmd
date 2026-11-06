@@ -1,0 +1,29 @@
+flowchart LR
+  DG[[Độc giả / Khách]]
+  TV[[Thành viên đã đăng nhập]]
+  TV -->|kế thừa| DG
+  subgraph HT[Hệ thống DocTruyen - Xem truyện và đọc chương]
+    UC1([Xem chi tiết truyện])
+    UC2([Xem danh sách chương])
+    UC3([Tìm nhanh chương])
+    UC4([Đọc nội dung chương])
+    UC5([Chuyển chương trước / sau])
+    UC6([Tùy chỉnh trình đọc])
+    UC7([Đọc tiếp từ lịch sử])
+    UC8([Theo dõi / bỏ theo dõi truyện])
+    UC9([Ghi nhớ tiến độ đọc])
+    UC10([Đồng bộ lịch sử và cài đặt])
+  end
+  DG --- UC1
+  DG --- UC2
+  DG --- UC4
+  DG --- UC8
+  TV --- UC10
+  UC1 -.->|include| UC2
+  UC3 -.->|extend| UC2
+  UC5 -.->|extend| UC4
+  UC6 -.->|extend| UC4
+  UC7 -.->|include| UC4
+  UC4 -.->|include| UC9
+  UC10 -.->|extend| UC9
+  UC7 -.->|extend| UC1
