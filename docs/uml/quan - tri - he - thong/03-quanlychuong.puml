@@ -1,0 +1,39 @@
+@startuml
+title SEQUENCE DIAGRAM - QUAN LY CHUONG
+
+actor Admin
+boundary "Giao dien quan tri" as UI
+control "Xu ly chuong" as XL
+database "Co so du lieu" as DB
+
+Admin -> UI: Mo quan ly chuong
+UI -> XL: Yeu cau danh sach chuong
+XL -> DB: Lay danh sach chuong
+DB --> XL: Tra ve danh sach
+XL --> UI: Hien thi danh sach
+UI --> Admin: Xem danh sach chuong
+
+alt Them chuong
+    Admin -> UI: Nhap thong tin chuong
+    UI -> XL: Gui thong tin chuong
+    XL -> DB: Luu chuong moi
+    DB --> XL: Ket qua luu
+    XL --> UI: Thong bao them thanh cong
+
+else Sua chuong
+    Admin -> UI: Chon chuong va sua noi dung
+    UI -> XL: Gui thong tin cap nhat
+    XL -> DB: Cap nhat chuong
+    DB --> XL: Ket qua cap nhat
+    XL --> UI: Thong bao cap nhat thanh cong
+
+else Xoa chuong
+    Admin -> UI: Chon xoa chuong
+    UI -> XL: Gui yeu cau xoa
+    XL -> DB: Xoa chuong
+    DB --> XL: Ket qua xoa
+    XL --> UI: Thong bao xoa thanh cong
+end
+
+UI --> Admin: Hien thi ket qua
+@enduml
