@@ -151,8 +151,6 @@
         <!-- SINGLE PAGE MODE: Fixed spine on one side (left in LTR, right in RTL) -->
         <ng-container *ngIf="!isDoubleMode">
           <div class="single-book-frame" [class.spine-right]="isRtl">
-            <div class="book-spine-edge" [class.is-right]="isRtl"></div>
-
             <!-- Underlying static page -->
             <div class="book-sheet sheet-under">
               <img
@@ -164,7 +162,7 @@
               <div
                 *ngIf="flipDir"
                 class="book-cast-shadow"
-                [style.opacity]="flipShadowOpacity * 0.65"
+                [style.opacity]="flipShadowOpacity * 0.45"
               ></div>
             </div>
 
@@ -178,16 +176,17 @@
             >
               <div class="leaf-face leaf-front">
                 <img [src]="leaf.image_url" [alt]="'Trang đang lật'" draggable="false" />
-                <div class="leaf-shade" [style.opacity]="flipShadowOpacity"></div>
+                <div class="leaf-curl-light" [style.opacity]="flipShadowOpacity"></div>
               </div>
               <div class="leaf-face leaf-back">
                 <div class="leaf-paper-back"></div>
+                <div class="leaf-curl-light is-back" [style.opacity]="flipShadowOpacity * 0.8"></div>
               </div>
             </div>
           </div>
         </ng-container>
 
-        <!-- DOUBLE PAGE MODE: Center book spine/gutter, only ONE side flips at a time -->
+        <!-- DOUBLE PAGE MODE: Seamless center spine, only ONE side flips at a time -->
         <ng-container *ngIf="isDoubleMode">
           <div class="double-book-frame">
             <!-- Static Left Half -->
@@ -200,8 +199,8 @@
               />
               <div
                 *ngIf="doubleTurningSide === 'left'"
-                class="book-cast-shadow"
-                [style.opacity]="flipShadowOpacity * 0.6"
+                class="book-cast-shadow cast-left"
+                [style.opacity]="flipShadowOpacity * 0.42"
               ></div>
             </div>
 
@@ -215,15 +214,12 @@
               />
               <div
                 *ngIf="doubleTurningSide === 'right'"
-                class="book-cast-shadow"
-                [style.opacity]="flipShadowOpacity * 0.6"
+                class="book-cast-shadow cast-right"
+                [style.opacity]="flipShadowOpacity * 0.42"
               ></div>
             </div>
 
-            <!-- Central Book Gutter Shadow -->
-            <div class="book-center-gutter"></div>
-
-            <!-- Active Turning Leaf (either Left half or Right half pivots around center gutter) -->
+            <!-- Active Turning Leaf (either Left half or Right half pivots around center) -->
             <div
               *ngIf="doubleTurningSide as side"
               class="book-leaf double-leaf"
@@ -239,7 +235,7 @@
                   [alt]="'Mặt trước trang lật'"
                   draggable="false"
                 />
-                <div class="leaf-shade" [style.opacity]="flipShadowOpacity"></div>
+                <div class="leaf-curl-light" [style.opacity]="flipShadowOpacity"></div>
               </div>
               <div class="leaf-face leaf-back">
                 <img
@@ -248,7 +244,7 @@
                   [alt]="'Mặt sau trang lật'"
                   draggable="false"
                 />
-                <div class="leaf-shade" [style.opacity]="flipShadowOpacity * 0.7"></div>
+                <div class="leaf-curl-light is-back" [style.opacity]="flipShadowOpacity * 0.75"></div>
               </div>
             </div>
           </div>
