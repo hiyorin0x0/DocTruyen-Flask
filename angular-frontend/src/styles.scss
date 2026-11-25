@@ -733,3 +733,158 @@ a:active {
     transition: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Raiku Light Mode Theme ([data-theme="light"])
+   ========================================================================== */
+[data-theme='light'] {
+  color-scheme: light;
+  --dark-page: #f5f6fa;
+  --dark-menu: #ffffff;
+  --dark-card: #ffffff;
+  --sakura: #d9488b;
+}
+
+[data-theme='light'] body {
+  background-color: #f5f6fa;
+  color: #161822;
+}
+
+[data-theme='light'] .raiku-header-shell::before {
+  background: rgba(255, 255, 255, 0.86);
+  border-bottom: 1px solid rgba(17, 19, 25, 0.08);
+}
+
+[data-theme='light'] .bg-dark-page {
+  background-color: #f5f6fa !important;
+}
+
+[data-theme='light'] .bg-dark-card {
+  background-color: #ffffff !important;
+  border-color: rgba(17, 19, 25, 0.09) !important;
+}
+
+[data-theme='light'] .text-white,
+[data-theme='light'] .text-gray-100,
+[data-theme='light'] .text-gray-200 {
+  color: #161822 !important;
+}
+
+[data-theme='light'] .text-gray-300 {
+  color: #374151 !important;
+}
+
+[data-theme='light'] .text-gray-400 {
+  color: #6b7280 !important;
+}
+
+[data-theme='light'] .border-white\/10,
+[data-theme='light'] .border-white\/5 {
+  border-color: rgba(17, 19, 25, 0.1) !important;
+}
+
+[data-theme='light'] .hover\:bg-white\/10:hover,
+[data-theme='light'] .hover\:bg-white\/5:hover {
+  background-color: rgba(17, 19, 25, 0.06) !important;
+}
+
+[data-theme='light'] .raiku-ai-btn {
+  background: #ffffff;
+  border-color: rgba(17, 19, 25, 0.14);
+  color: #161822;
+}
+
+[data-theme='light'] .raiku-ai-btn:hover,
+[data-theme='light'] .raiku-ai-btn.is-active {
+  background: rgba(217, 72, 139, 0.1);
+  border-color: rgba(217, 72, 139, 0.55);
+  color: #d9488b;
+}
+
+[data-theme='light'] .raiku-popover {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(17, 19, 25, 0.12);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme='light'] .mobile-tabs {
+  background: rgba(255, 255, 255, 0.92);
+  border-top: 1px solid rgba(17, 19, 25, 0.08);
+  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme='light'] .mobile-tabs a {
+  color: #6b7280;
+}
+
+[data-theme='light'] .mobile-tabs .active {
+  color: #161822;
+}
+
+[data-theme='light'] .manga-card h3,
+[data-theme='light'] .hot-card h3,
+[data-theme='light'] .section-heading h2,
+[data-theme='light'] .detail-info h1,
+[data-theme='light'] .chapters-heading h2 {
+  color: #161822;
+}
+
+[data-theme='light'] .hot-card,
+[data-theme='light'] .chapter-list a,
+[data-theme='light'] .detail-tags a {
+  background: #ffffff;
+  border-color: rgba(17, 19, 25, 0.09);
+  color: #1f2937;
+}
+
+[data-theme='light'] .ai-modal {
+  background: #ffffff;
+  border-color: rgba(17, 19, 25, 0.12);
+  color: #161822;
+}
+
+[data-theme='light'] .ai-header h2,
+[data-theme='light'] .ai-rec-top h3 {
+  color: #161822;
+}
+
+[data-theme='light'] .ai-chip,
+[data-theme='light'] .ai-summary-bar,
+[data-theme='light'] .ai-rec-card {
+  background: #f3f4f8;
+  border-color: rgba(17, 19, 25, 0.08);
+  color: #1f2937;
+}
+
+[data-theme='light'] .ai-input {
+  background: #f8f9fc;
+  border-color: rgba(17, 19, 25, 0.14);
+  color: #161822;
+}
+
+[data-theme='light'] .ai-summary,
+[data-theme='light'] .ai-rec-reason {
+  color: #374151;
+}
+
+[data-theme='light'] .reader-shell {
+  background: #eef0f5 !important;
+  color: #161822;
+}
+
+[data-theme='light'] .reader-top,
+[data-theme='light'] .reader-bottom,
+[data-theme='light'] .reader-settings {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #161822;
+  border-color: rgba(17, 19, 25, 0.12) !important;
+}
+
+[data-theme='light'] .reader-top select,
+[data-theme='light'] .reader-settings select,
+[data-theme='light'] .reader-bottom input {
+  background: #f3f4f8 !important;
+  color: #161822 !important;
+  border-color: rgba(17, 19, 25, 0.14) !important;
+}

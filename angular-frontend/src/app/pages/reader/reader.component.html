@@ -1,4 +1,7 @@
-<div class="reader-shell" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+<div
+  class="reader-shell"
+  [class.paged-mode]="isPagedMode"
+>
   <header class="reader-top" *ngIf="showTools">
     <a [routerLink]="['/comic', mangaId]" [attr.aria-label]="'Quay lại chi tiết' | translate">‹</a>
     <div class="reader-title">
@@ -13,6 +16,14 @@
       <option *ngFor="let c of manga?.chapters" [value]="c.id">
         {{ c.title || 'Chương ' + c.chapter_number | translate }}
       </option></select
+    ><button
+      type="button"
+      (click)="theme.toggle()"
+      [attr.aria-label]="theme.theme() === 'dark' ? 'Chế độ sáng' : 'Chế độ tối'"
+      [title]="theme.theme() === 'dark' ? 'Chế độ sáng' : 'Chế độ tối'"
+    >
+      {{ theme.theme() === 'dark' ? '☀' : '☾' }}
+    </button
     ><button
       (click)="showSettings = !showSettings"
       [attr.aria-label]="'Cài đặt trình đọc' | translate"
@@ -103,7 +114,8 @@
   <main
     *ngIf="!loading && chapter"
     class="reader-pages"
-    [style.max-width.px]="(settings.value().width * settings.value().zoom) / 100"
+    [class.paged-mode]="isPagedMode"
+    [style.max-width.px]="isPagedMode ? null : (settings.value().width * settings.value().zoom) / 100"
     [style.filter]="'brightness(' + settings.value().brightness + '%)'"
   >
     <ng-container *ngIf="settings.value().mode === 'vertical'; else paged"
@@ -124,38 +136,145 @@
         </button>
       </div></ng-container
     >
-    <ng-template #paged
-      ><div class="page-spread" [class.rtl]="settings.value().direction === 'rtl'">
-        <div *ngFor="let img of spread; let i = index">
-          <img
-            #pageImage
-            [src]="img.image_url"
-            [alt]="('Trang' | translate) + ' ' + (page + i + 1)"
-            (error)="imageFailed(page + i)"
-          /><button *ngIf="imageErrors.has(page + i)" (click)="retryImage(pageImage, page + i)">
-            {{ 'Thử tải lại ảnh' | translate }}
+    <ng-template #paged>
+      <!-- Full-Viewport Interactive 3D Book Stage -->
+      <div
+        class="book-stage"
+        [class.mode-single]="!isDoubleMode"
+        [class.mode-double]="isDoubleMode"
+        [class.is-rtl]="isRtl"
+        (pointerdown)="onBookPointerDown($event)"
+        (pointermove)="onBookPointerMove($event)"
+        (pointerup)="onBookPointerUp($event)"
+        (pointercancel)="onBookPointerCancel()"
+      >
+        <!-- SINGLE PAGE MODE: Fixed spine on one side (left in LTR, right in RTL) -->
+        <ng-container *ngIf="!isDoubleMode">
+          <div class="single-book-frame" [class.spine-right]="isRtl">
+            <div class="book-spine-edge" [class.is-right]="isRtl"></div>
+
+            <!-- Underlying static page -->
+            <div class="book-sheet sheet-under">
+              <img
+                *ngIf="singleUnderPage as under"
+                [src]="under.image_url"
+                [alt]="'Trang truyện'"
+                draggable="false"
+              />
+              <div
+                *ngIf="flipDir"
+                class="book-cast-shadow"
+                [style.opacity]="flipShadowOpacity * 0.65"
+              ></div>
+            </div>
+
+            <!-- Turning 3D single leaf anchored at the fixed spine edge -->
+            <div
+              *ngIf="flipDir && singleLeafPage as leaf"
+              class="book-leaf single-leaf"
+              [class.spine-right]="isRtl"
+              [class.is-animating]="flipAnimating"
+              [style.transform]="singleLeafTransform"
+            >
+              <div class="leaf-face leaf-front">
+                <img [src]="leaf.image_url" [alt]="'Trang đang lật'" draggable="false" />
+                <div class="leaf-shade" [style.opacity]="flipShadowOpacity"></div>
+              </div>
+              <div class="leaf-face leaf-back">
+                <div class="leaf-paper-back"></div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- DOUBLE PAGE MODE: Center book spine/gutter, only ONE side flips at a time -->
+        <ng-container *ngIf="isDoubleMode">
+          <div class="double-book-frame">
+            <!-- Static Left Half -->
+            <div class="book-half half-left">
+              <img
+                *ngIf="doubleLeftBase as leftImg"
+                [src]="leftImg.image_url"
+                [alt]="'Trang trái'"
+                draggable="false"
+              />
+              <div
+                *ngIf="doubleTurningSide === 'left'"
+                class="book-cast-shadow"
+                [style.opacity]="flipShadowOpacity * 0.6"
+              ></div>
+            </div>
+
+            <!-- Static Right Half -->
+            <div class="book-half half-right">
+              <img
+                *ngIf="doubleRightBase as rightImg"
+                [src]="rightImg.image_url"
+                [alt]="'Trang phải'"
+                draggable="false"
+              />
+              <div
+                *ngIf="doubleTurningSide === 'right'"
+                class="book-cast-shadow"
+                [style.opacity]="flipShadowOpacity * 0.6"
+              ></div>
+            </div>
+
+            <!-- Central Book Gutter Shadow -->
+            <div class="book-center-gutter"></div>
+
+            <!-- Active Turning Leaf (either Left half or Right half pivots around center gutter) -->
+            <div
+              *ngIf="doubleTurningSide as side"
+              class="book-leaf double-leaf"
+              [class.leaf-left]="side === 'left'"
+              [class.leaf-right]="side === 'right'"
+              [class.is-animating]="flipAnimating"
+              [style.transform]="doubleLeafTransform"
+            >
+              <div class="leaf-face leaf-front">
+                <img
+                  *ngIf="doubleLeafFront as frontImg"
+                  [src]="frontImg.image_url"
+                  [alt]="'Mặt trước trang lật'"
+                  draggable="false"
+                />
+                <div class="leaf-shade" [style.opacity]="flipShadowOpacity"></div>
+              </div>
+              <div class="leaf-face leaf-back">
+                <img
+                  *ngIf="doubleLeafBack as backImg"
+                  [src]="backImg.image_url"
+                  [alt]="'Mặt sau trang lật'"
+                  draggable="false"
+                />
+                <div class="leaf-shade" [style.opacity]="flipShadowOpacity * 0.7"></div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Subtle floating page pill -->
+        <div class="book-page-hud" *ngIf="showTools">
+          <button type="button" (click)="movePage(-1)" [disabled]="page === 0">‹ Trước</button>
+          <span>{{ page + 1 }} / {{ pages.length }}</span>
+          <button
+            type="button"
+            (click)="movePage(1)"
+            [disabled]="
+              page + (isDoubleMode ? 2 : 1) >= pages.length &&
+              !(settings.value().autoNext && nextChapter)
+            "
+          >
+            Sau ›
           </button>
         </div>
       </div>
-      <div class="page-buttons">
-        <button (click)="movePage(-1)" [disabled]="page === 0">
-          {{ 'Trang trước' | translate }}</button
-        ><span>{{ page + 1 }} / {{ pages.length }}</span
-        ><button
-          (click)="movePage(1)"
-          [disabled]="
-            page + (settings.value().mode === 'double' ? 2 : 1) >= pages.length &&
-            !(settings.value().autoNext && nextChapter)
-          "
-        >
-          Trang sau
-        </button>
-      </div></ng-template
-    >
+    </ng-template>
     <p *ngIf="!pages.length" class="page-state">
       {{ 'Chương này chưa có trang truyện.' | translate }}
     </p>
-    <div class="reader-end">
+    <div class="reader-end" *ngIf="!isPagedMode">
       <p>{{ 'Hết chương' | translate }} {{ chapter.chapter_number }}</p>
       <button *ngIf="nextChapter" class="pill-button" (click)="goToChapter(nextChapter.id)">
         {{ 'Chương tiếp theo ›' | translate }}</button

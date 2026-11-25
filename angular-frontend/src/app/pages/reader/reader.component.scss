@@ -182,3 +182,256 @@ select {
     padding: 8px 5px;
   }
 }
+
+
+/* ==========================================================================
+   Full-Viewport 3D Interactive Book Page-Flip (Single & Double Page Modes)
+   ========================================================================== */
+.reader-shell.paged-mode {
+  padding: 0;
+  height: 100dvh;
+  width: 100vw;
+  min-height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.reader-pages.paged-mode {
+  max-width: none !important;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+}
+
+.book-stage {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  perspective: 2400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+
+.book-stage:active {
+  cursor: grabbing;
+}
+
+/* ---- Single-Page Book: Spine fixed on 1 edge ---- */
+.single-book-frame {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  transform-style: preserve-3d;
+}
+
+.book-spine-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  z-index: 20;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.08) 55%, transparent);
+}
+
+.book-spine-edge.is-right {
+  left: auto;
+  right: 0;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.08) 55%, transparent);
+}
+
+.book-sheet.sheet-under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-sheet.sheet-under img,
+.single-leaf img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.book-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  z-index: 15;
+}
+
+.book-leaf.is-animating {
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.single-leaf {
+  inset: 0;
+  transform-origin: left center;
+}
+
+.single-leaf.spine-right {
+  transform-origin: right center;
+}
+
+.leaf-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.leaf-face.leaf-back {
+  transform: rotateY(180deg);
+}
+
+.leaf-paper-back {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #1b1e26, #13151b 50%, #1d2029);
+}
+
+[data-theme='light'] .leaf-paper-back {
+  background: linear-gradient(90deg, #e5e7ef, #f7f8fc 50%, #dfe3ee);
+}
+
+.leaf-shade,
+.book-cast-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.12) 45%, rgba(0, 0, 0, 0.32));
+  transition: opacity 0.08s linear;
+}
+
+/* ---- Double-Page Open Book: Central Spine Gutter, Only 1 Half Turns ---- */
+.double-book-frame {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  transform-style: preserve-3d;
+}
+
+.book-half {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.book-half.half-left {
+  justify-content: flex-end;
+}
+
+.book-half.half-right {
+  justify-content: flex-start;
+}
+
+.book-half img,
+.double-leaf img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.book-half.half-left img,
+.double-leaf.leaf-left .leaf-front img,
+.double-leaf.leaf-right .leaf-back img {
+  object-position: right center;
+}
+
+.book-half.half-right img,
+.double-leaf.leaf-right .leaf-front img,
+.double-leaf.leaf-left .leaf-back img {
+  object-position: left center;
+}
+
+.book-center-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 36px;
+  transform: translateX(-50%);
+  z-index: 12;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 38%,
+    rgba(0, 0, 0, 0.52) 50%,
+    rgba(0, 0, 0, 0.22) 62%,
+    transparent 100%
+  );
+}
+
+.double-leaf {
+  width: 50%;
+}
+
+.double-leaf.leaf-right {
+  left: 50%;
+  transform-origin: left center;
+}
+
+.double-leaf.leaf-left {
+  left: 0;
+  transform-origin: right center;
+}
+
+/* Floating compact HUD in paged full-screen mode */
+.book-page-hud {
+  position: fixed;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 52;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(20, 22, 29, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12.5px;
+  color: #fff;
+}
+
+[data-theme='light'] .book-page-hud {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(17, 19, 25, 0.12);
+  color: #161822;
+}
+
+.book-page-hud button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(242, 127, 181, 0.16);
+  color: var(--sakura);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.book-page-hud button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
