@@ -1,0 +1,315 @@
+@startuml
+title ERD TỔNG THỂ - WEBSITE ĐỌC TRUYỆN ONLINE
+left to right direction
+skinparam linetype ortho
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam entity {
+  BackgroundColor #F8FAFD
+  BorderColor #365B86
+  FontColor #172B4D
+}
+hide circle
+
+package "1. Tài khoản và xác thực" {
+  entity "users" as users {
+    id : VARCHAR(36) [PK]
+    --
+    email : VARCHAR(120) [UQ, NOT NULL]
+    password_hash : VARCHAR(256) [NOT NULL]
+    created_at : DATETIME
+  }
+
+  entity "profiles" as profiles {
+    id : VARCHAR(36) [PK, FK -> users.id]
+    --
+    updated_at : DATETIME
+    full_name : VARCHAR(100)
+    bio : TEXT [PLANNED, <=500 chars]
+    avatar_url : TEXT
+    genre : BOOLEAN
+    birthday : DATE
+  }
+
+  entity "staff_roles" as staff_roles {
+    user_id : VARCHAR(36) [PK, FK -> users.id]
+    --
+    role : VARCHAR(20) [NOT NULL]
+  }
+
+  entity "revoked_tokens" as revoked_tokens {
+    jti : VARCHAR(64) [PK]
+  }
+
+  entity "password_resets" as password_resets {
+    digest : VARCHAR(64) [PK]
+    --
+    user_id : VARCHAR(36) [FK -> users.id]
+    expires_at : DATETIME [NOT NULL]
+    used : BOOLEAN [NOT NULL]
+  }
+
+  entity "oauth_identities" as oauth_identities {
+    provider : VARCHAR(20) [PK]
+    subject : VARCHAR(255) [PK]
+    --
+    user_id : VARCHAR(36) [FK -> users.id]
+  }
+
+  entity "oauth_states" as oauth_states {
+    digest : VARCHAR(64) [PK]
+    --
+    provider : VARCHAR(20) [NOT NULL]
+    verifier : VARCHAR(128) [NOT NULL]
+    expires_at : DATETIME [NOT NULL]
+  }
+
+  entity "oauth_tickets" as oauth_tickets {
+    digest : VARCHAR(64) [PK]
+    --
+    user_id : VARCHAR(36) [FK -> users.id]
+    expires_at : DATETIME [NOT NULL]
+  }
+}
+
+package "2. Truyện và nội dung đọc" {
+  entity "mangas" as mangas {
+    id : VARCHAR(36) [PK]
+    --
+    created_at : DATETIME
+    updated_at : DATETIME
+    title : VARCHAR(255) [NOT NULL]
+    description : TEXT
+    author : VARCHAR(100)
+    cover_image_url : TEXT
+    genres : VARCHAR(255)
+    status : VARCHAR(50)
+  }
+
+  entity "chapters" as chapters {
+    id : VARCHAR(36) [PK]
+    --
+    manga_id : VARCHAR(36) [FK -> mangas.id]
+    created_at : DATETIME
+    title : VARCHAR(255)
+    chapter_number : FLOAT [NOT NULL]
+  }
+
+  entity "chapter_images" as chapter_images {
+    id : VARCHAR(36) [PK]
+    --
+    chapter_id : VARCHAR(36) [FK -> chapters.id]
+    image_url : TEXT [NOT NULL]
+    page_number : INTEGER [NOT NULL]
+  }
+
+  entity "manga_publication" as manga_publication {
+    manga_id : VARCHAR(36) [PK, FK -> mangas.id]
+    --
+    published : BOOLEAN [NOT NULL]
+    archived : BOOLEAN [NOT NULL]
+    version : INTEGER [NOT NULL]
+  }
+
+  entity "chapter_publication" as chapter_publication {
+    chapter_id : VARCHAR(36) [PK, FK -> chapters.id]
+    --
+    published : BOOLEAN [NOT NULL]
+    archived : BOOLEAN [NOT NULL]
+    version : INTEGER [NOT NULL]
+  }
+}
+
+package "3. Thư viện cá nhân và trình đọc" {
+  entity "follow" as follow {
+    id : INTEGER [PK]
+    --
+    created_at : DATETIME
+    manga_param : TEXT
+    image : TEXT
+    manga_name : TEXT
+    manga_id : TEXT [NOT NULL]
+    user_id : VARCHAR(36) [FK -> users.id]
+    source_id : TEXT
+  }
+
+  entity "history_manga" as history_manga {
+    id : INTEGER [PK]
+    --
+    created_at : DATETIME
+    updated_at : DATETIME
+    manga_name : TEXT
+    image : TEXT
+    manga_param : TEXT
+    manga_id : TEXT [NOT NULL]
+    user_id : VARCHAR(36) [FK -> users.id]
+    source_id : TEXT
+    last_ch_id : TEXT
+    last_ch_name : TEXT
+    last_ch_param : TEXT
+  }
+
+  entity "history_chapter" as history_chapter {
+    id : INTEGER [PK]
+    --
+    created_at : DATETIME
+    updated_at : DATETIME
+    h_manga_id : INTEGER [FK -> history_manga.id]
+    ep_id : TEXT [NOT NULL]
+    current_page : SMALLINT
+    max_page : SMALLINT
+    UQ(h_manga_id, ep_id)
+  }
+
+  entity "reader_settings" as reader_settings {
+    user_id : VARCHAR(36) [PK, FK -> users.id]
+    --
+    value : JSON [NOT NULL]
+  }
+
+  entity "notification_reads" as notification_reads {
+    user_id : VARCHAR(36) [PK, FK -> users.id]
+    chapter_id : VARCHAR(36) [PK, FK -> chapters.id]
+  }
+}
+
+package "4. Bình luận, đánh giá và thống kê" {
+  entity "manga_comments" as manga_comments {
+    id : VARCHAR(36) [PK]
+    --
+    manga_id : VARCHAR(36) [FK -> mangas.id]
+    user_id : VARCHAR(36) [FK -> users.id]
+    parent_id : VARCHAR(36) [FK -> manga_comments.id]
+    body : TEXT [NOT NULL]
+    created_at : DATETIME [NOT NULL]
+  }
+
+  entity "comment_likes" as comment_likes {
+    comment_id : VARCHAR(36) [PK, FK -> manga_comments.id]
+    user_id : VARCHAR(36) [PK, FK -> users.id]
+  }
+
+  entity "manga_ratings" as manga_ratings {
+    manga_id : VARCHAR(36) [PK, FK -> mangas.id]
+    user_id : VARCHAR(36) [PK, FK -> users.id]
+    score : INTEGER [NOT NULL]
+  }
+
+  entity "read_events" as read_events {
+    id : INTEGER [PK]
+    --
+    manga_id : VARCHAR(36) [FK -> mangas.id]
+    chapter_id : VARCHAR(36) [FK -> chapters.id]
+    visitor : VARCHAR(64) [NOT NULL]
+    day : DATE [NOT NULL]
+    UQ(chapter_id, visitor, day)
+  }
+
+  entity "comment_moderation" as comment_moderation {
+    comment_id : VARCHAR(36) [PK, FK -> manga_comments.id]
+    --
+    hidden : BOOLEAN [NOT NULL]
+  }
+}
+
+package "5. Quản trị và tài nguyên media" {
+  entity "media_assets" as media_assets {
+    id : VARCHAR(36) [PK]
+    --
+    url : TEXT [UQ, NOT NULL]
+    filename : VARCHAR(255) [NOT NULL]
+    width : INTEGER [NOT NULL]
+    height : INTEGER [NOT NULL]
+    size : INTEGER [NOT NULL]
+    user_id : VARCHAR(36) [FK -> users.id]
+    created_at : DATETIME [NOT NULL]
+  }
+
+  entity "admin_audit" as admin_audit {
+    id : INTEGER [PK]
+    --
+    user_id : VARCHAR(36) [FK -> users.id]
+    action : VARCHAR(80) [NOT NULL]
+    target_id : VARCHAR(36) [NOT NULL]
+    created_at : DATETIME [NOT NULL]
+  }
+}
+
+' Quan hệ tài khoản
+users ||--o| profiles : "1 - 0..1"
+users ||--o| staff_roles : "1 - 0..1"
+users ||--o{ password_resets : "1 - 0..N"
+users ||--o{ oauth_identities : "1 - 0..N"
+users ||--o{ oauth_tickets : "1 - 0..N"
+
+' Quan hệ nội dung truyện
+mangas ||--o{ chapters : "1 - 0..N"
+chapters ||--o{ chapter_images : "1 - 0..N"
+mangas ||--o| manga_publication : "1 - 0..1"
+chapters ||--o| chapter_publication : "1 - 0..1"
+
+' Quan hệ thư viện
+users ||--o{ follow : "1 - 0..N"
+users ||--o{ history_manga : "1 - 0..N"
+history_manga ||--o{ history_chapter : "1 - 0..N"
+users ||--o| reader_settings : "1 - 0..1"
+users ||--o{ notification_reads : "1 - 0..N"
+chapters ||--o{ notification_reads : "1 - 0..N"
+
+' Quan hệ tương tác
+users ||--o{ manga_comments : "1 - 0..N"
+mangas ||--o{ manga_comments : "1 - 0..N"
+manga_comments ||--o{ manga_comments : "parent / replies"
+manga_comments ||--o{ comment_likes : "1 - 0..N"
+users ||--o{ comment_likes : "1 - 0..N"
+users ||--o{ manga_ratings : "1 - 0..N"
+mangas ||--o{ manga_ratings : "1 - 0..N"
+mangas ||--o{ read_events : "1 - 0..N"
+chapters ||--o{ read_events : "1 - 0..N"
+manga_comments ||--o| comment_moderation : "1 - 0..1"
+
+' Quan hệ CMS
+users ||--o{ media_assets : "1 - 0..N"
+users ||--o{ admin_audit : "1 - 0..N"
+
+note bottom of follow
+  manga_id KHÔNG phải FK tới mangas.id.
+  Bảng giữ ID truyện theo source_id để hỗ trợ
+  cả dữ liệu nguồn ngoài và thư viện trung tâm.
+  UNIQUE(manga_id, user_id) ngăn theo dõi trùng.
+end note
+
+note bottom of history_manga
+  manga_id và last_ch_id là TEXT, không phải FK.
+  history_chapter.h_manga_id mới là FK tới history_manga.id;
+  ep_id được lưu dưới dạng ID chương theo nguồn.
+  Index: (manga_id, user_id, source_id).
+end note
+
+note bottom of revoked_tokens
+  Chỉ có jti làm PK; không có user_id FK.
+  oauth_states cũng là bảng tạm độc lập, không FK tới users.
+end note
+
+note right of chapters
+  UNIQUE(manga_id, chapter_number)
+  đảm bảo số chương không trùng trong một truyện.
+end note
+
+note right of read_events
+  visitor lưu SHA-256 của JWT identity hoặc X-Reader-Id.
+  Đây không phải FK tới users.
+  UNIQUE(chapter_id, visitor, day) chống đếm trùng lượt đọc/ngày.
+end note
+
+note bottom of profiles
+  bio là cột đã chốt bổ sung bằng migration ở bước triển khai tiếp theo.
+  Không thêm username: email dùng để đăng nhập, full_name là tên hiển thị.
+end note
+
+note bottom of mangas
+  genres hiện là VARCHAR(255), không có bảng genres riêng.
+  Đây là mô hình hiện hữu của repository, không phải
+  đề xuất chuẩn hóa mới.
+end note
+@enduml

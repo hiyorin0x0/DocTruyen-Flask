@@ -1,0 +1,249 @@
+@startuml
+ title CLASS DIAGRAM - MODULE TÀI KHOẢN & XÁC THỰC (ĐỐI CHIẾU CODE MAIN)
+ left to right direction
+ skinparam packageStyle rectangle
+ skinparam shadowing false
+ skinparam classAttributeIconSize 0
+ skinparam class {
+   BackgroundColor #F8FAFD
+   BorderColor #365B86
+   ArrowColor #52677F
+ }
+
+ package "Angular Frontend" {
+   class AuthComponent <<Angular Component>> {
+     - mode: login | register | forgot | reset
+     - email: string
+     - password: string
+     - fullName: string
+     - confirmPassword: string
+     - currentPassword: string
+     - newPassword: string
+     - token: string
+     + ngOnInit()
+     + onSubmit()
+     + saveProfile()
+     + changePassword()
+     + onLogout()
+   }
+
+   class AuthService <<Angular Service>> {
+     - currentUserSubject: BehaviorSubject<UserDTO | null>
+     - user: signal<UserDTO | null>
+     + token: string | null
+     + headers: HttpHeaders
+     + login(email, password)
+     + register(email, password, fullName)
+     + updateProfile(value)
+     + changePassword(currentPassword, password)
+     + forgotPassword(email)
+     + resetPassword(token, password)
+     + oauthProviders()
+     + exchangeOAuth(ticket)
+     + refreshUser()
+     + logout()
+     + clear()
+   }
+
+   class UserDTO <<TypeScript interface>> {
+     + id: string
+     + email: string
+     + full_name?: string
+     + avatar_url?: string
+     + birthday?: string | null
+     + genre?: boolean | null
+     + bio?: string | null
+     + created_at?: string
+     + role?: reader | editor | admin
+   }
+
+   class BrowserLocalStorage <<Browser API>> {
+     + raiku_token
+     + raiku_user
+   }
+ }
+
+ package "Flask Application / HTTP API" {
+   class AppFactory <<module: app.__init__>> {
+     + create_app()
+     + register_blueprints()
+     + token_revoked(header, payload)
+   }
+
+   class AuthBlueprint <<Flask Blueprint: /api/auth>>
+
+   class AuthRoutes <<module: app.auth.routes>> {
+     + payload()
+     + user_json(user)
+     + password_valid(password)
+     + register()
+     + login()
+     + logout()
+     + me()
+     + password()
+     + update_auth_profile()
+     + forgot_password()
+     + reset_password()
+   }
+
+   class ProfileRoutes <<module: app.profile.routes>> {
+     + get_profile()
+     + update_profile()
+   }
+
+   class OAuthRoutes <<module: app.auth.oauth>> {
+     + providers()
+     + disabled_auth_features()
+     + start(provider)
+     + callback(provider)
+     + exchange()
+   }
+
+   class CatalogRole <<module: app.catalog>> {
+     + staff_role(userId): string
+   }
+
+   class SQLAlchemy <<Flask extension>> {
+     + session
+     + init_app(app)
+   }
+
+   class JWTManager <<Flask extension>> {
+     + init_app(app)
+     + token_in_blocklist_loader()
+   }
+ }
+
+ package "SQLAlchemy Models - backend/app/models.py" {
+   class User <<entity>> {
+     + id: String(36) [PK]
+     + email: String(120) [unique, not null]
+     + password_hash: String(256)
+     + created_at: DateTime
+   }
+
+   class Profile <<entity>> {
+     + id: String(36) [PK, FK -> User.id]
+     + updated_at: DateTime
+     + full_name: String(100)
+     + avatar_url: Text
+     + genre: Boolean
+     + birthday: Date
+     + bio: Text [PLANNED]
+   }
+
+   class RevokedToken <<entity>> {
+     + jti: String(64) [PK]
+   }
+
+   class PasswordReset <<entity>> {
+     + digest: String(64) [PK]
+     + user_id: String(36) [FK -> User.id]
+     + expires_at: DateTime
+     + used: Boolean
+   }
+
+   class StaffRole <<entity>> {
+     + user_id: String(36) [PK, FK -> User.id]
+     + role: String(20)
+   }
+
+   class OAuthIdentity <<entity>> {
+     + provider: String(20) [PK]
+     + subject: String(255) [PK]
+     + user_id: String(36) [FK -> User.id]
+   }
+
+   class OAuthState <<entity>> {
+     + digest: String(64) [PK]
+     + provider: String(20)
+     + verifier: String(128)
+     + expires_at: DateTime
+   }
+
+   class OAuthTicket <<entity>> {
+     + digest: String(64) [PK]
+     + user_id: String(36) [FK -> User.id]
+     + expires_at: DateTime
+   }
+ }
+
+ package "Thư viện / Dịch vụ bên ngoài" {
+   class WerkzeugSecurity <<Python library>> {
+     + generate_password_hash(password)
+     + check_password_hash(hash, password)
+   }
+
+   class SMTPServer <<external service>> {
+     + send_message(email)
+   }
+
+   class OAuthProvider <<external service>> {
+     + Google
+     + X
+   }
+ }
+
+ AuthComponent --> AuthService : gọi thao tác tài khoản
+ AuthService ..> UserDTO : nhận / lưu thông tin
+ AuthService ..> BrowserLocalStorage : đọc / ghi token và user
+ AuthService ..> AuthBlueprint : HTTP /api/auth/*
+ AuthComponent ..> AuthBlueprint : qua AuthService
+
+ AppFactory --> AuthBlueprint : đăng ký prefix /api/auth
+ AppFactory --> ProfileRoutes : đăng ký prefix /api/profile
+ AuthBlueprint --> AuthRoutes : route handlers
+ AuthBlueprint --> OAuthRoutes : before_request + OAuth handlers
+ AuthRoutes ..> SQLAlchemy : query / commit
+ AuthRoutes ..> JWTManager : tạo token / yêu cầu JWT
+ ProfileRoutes ..> AuthRoutes : PUT profile gọi update_auth_profile()
+ ProfileRoutes ..> SQLAlchemy : query Profile, User
+ OAuthRoutes ..> SQLAlchemy : lưu state / identity / ticket
+ OAuthRoutes ..> JWTManager : tạo access token khi exchange
+ OAuthRoutes ..> OAuthProvider : authorization code + PKCE
+ AuthRoutes ..> WerkzeugSecurity : hash / verify mật khẩu
+ AuthRoutes ..> SMTPServer : gửi liên kết đặt lại mật khẩu
+ CatalogRole ..> StaffRole : đọc role; mặc định reader
+ AuthRoutes ..> CatalogRole : user_json() trả role
+
+ User "1" *-- "0..1" Profile : profile
+ User "1" -- "0..*" PasswordReset : reset requests
+ User "1" -- "0..1" StaffRole : role override
+ User "1" -- "0..*" OAuthIdentity : external identities
+ User "1" -- "0..*" OAuthTicket : temporary tickets
+ JWTManager ..> RevokedToken : kiểm tra jti bị thu hồi
+
+ note right of AuthRoutes
+   Backend dùng Flask Blueprint và các hàm route,
+   KHÔNG có lớp AuthService / UserRepository ở backend.
+   Truy vấn SQLAlchemy được thực hiện trực tiếp trong route.
+ end note
+
+ note right of User
+   Email là định danh đăng nhập; không có cột username.
+   full_name trong Profile là tên hiển thị. Khi đăng ký,
+   full_name được phép bỏ trống.
+ end note
+
+ note bottom of Profile
+   bio TEXT (tối đa 500 ký tự) là trường đã chốt bổ sung
+   bằng migration ở giai đoạn triển khai tiếp theo.
+   genre là Boolean (nhãn giao diện: giới tính); birthday là Date.
+   User.created_at đã tồn tại; sẽ bổ sung vào DTO/serializer.
+ end note
+
+ note bottom of RevokedToken
+   Bảng chỉ lưu JWT jti, không có user_id.
+   Khi logout, backend thêm jti vào blocklist.
+ end note
+
+ note bottom of PasswordReset
+   Token thô được gửi trong liên kết; database lưu SHA-256 digest.
+   Liên kết có hạn 30 phút và chỉ dùng một lần.
+ end note
+
+ note bottom of OAuthState
+   Các bảng OAuth là phần mở rộng thực tế của repo,
+   nhưng OAuth đang tắt mặc định (OAUTH_ENABLED=false).
+ end note
+@enduml

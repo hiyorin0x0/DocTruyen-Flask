@@ -1,0 +1,154 @@
+@startuml
+ title USE CASE TỔNG QUAN - WEBSITE ĐỌC TRUYỆN ONLINE
+ left to right direction
+ skinparam packageStyle rectangle
+ skinparam shadowing false
+ skinparam actorStyle awesome
+ skinparam usecase {
+   BackgroundColor #F7FAFF
+   BorderColor #365B86
+   ArrowColor #52677F
+ }
+
+ actor "Người đọc" as Reader
+ actor "Thành viên" as Member
+ actor "Biên tập viên" as Editor
+ actor "Quản trị viên" as Admin
+ actor "Máy chủ SMTP" as SMTP
+ actor "Google OAuth" as Google
+ actor "X OAuth" as XProvider
+
+ Member --|> Reader
+ Editor --|> Member
+ Admin --|> Editor
+
+ rectangle "WEBSITE ĐỌC TRUYỆN ONLINE" {
+   package "Tài khoản & xác thực" {
+     usecase "Đăng ký tài khoản" as UC_Register
+     usecase "Đăng nhập" as UC_Login
+     usecase "Đăng xuất" as UC_Logout
+     usecase "Xem thông tin tài khoản" as UC_Me
+     usecase "Xem hồ sơ cá nhân" as UC_Profile
+     usecase "Cập nhật hồ sơ" as UC_EditProfile
+     usecase "Đổi mật khẩu" as UC_ChangePassword
+     usecase "Yêu cầu đặt lại mật khẩu" as UC_Forgot
+     usecase "Đặt lại mật khẩu bằng liên kết" as UC_Reset
+     usecase "Đăng nhập Google / X" as UC_OAuth
+     usecase "Trao đổi OAuth ticket lấy JWT" as UC_Exchange
+   }
+
+   package "Khám phá & tìm kiếm truyện" {
+     usecase "Xem danh sách truyện" as UC_Browse
+     usecase "Tìm kiếm theo tên, tác giả,\nthể loại" as UC_Search
+     usecase "Xem truyện thịnh hành" as UC_Trending
+   }
+
+   package "Xem truyện & đọc chương" {
+     usecase "Xem chi tiết truyện" as UC_Detail
+     usecase "Xem danh sách chương" as UC_ChapterList
+     usecase "Đọc nội dung chương / ảnh trang" as UC_Read
+     usecase "Chuyển chương và trang đọc" as UC_Navigate
+     usecase "Ghi nhận lượt đọc" as UC_RecordRead
+   }
+
+   package "Thư viện cá nhân & tương tác" {
+     usecase "Theo dõi / bỏ theo dõi truyện" as UC_Follow
+     usecase "Xem danh sách theo dõi" as UC_FollowList
+     usecase "Xem lịch sử đọc" as UC_History
+     usecase "Lưu tiến độ đọc" as UC_Progress
+     usecase "Xem / đánh dấu thông báo" as UC_Notifications
+     usecase "Cài đặt trình đọc" as UC_Settings
+     usecase "Xem bình luận" as UC_ViewComments
+     usecase "Viết bình luận / trả lời" as UC_Comment
+     usecase "Sửa / xóa bình luận của mình" as UC_EditComment
+     usecase "Thích / bỏ thích bình luận" as UC_LikeComment
+     usecase "Xem điểm đánh giá" as UC_ViewRating
+     usecase "Đánh giá truyện 1–5 sao" as UC_Rate
+   }
+
+   package "Quản trị hệ thống" {
+     usecase "Xem dashboard quản trị" as UC_Dashboard
+     usecase "Quản lý truyện" as UC_AdminManga
+     usecase "Quản lý chương và ảnh trang" as UC_AdminChapter
+     usecase "Tải ảnh lên máy chủ" as UC_Upload
+     usecase "Xuất bản / lưu trữ nội dung" as UC_Publish
+     usecase "Quản lý vai trò người dùng" as UC_Role
+     usecase "Kiểm duyệt bình luận" as UC_Moderate
+     usecase "Xem nhật ký quản trị" as UC_Audit
+   }
+ }
+
+ ' Các chức năng công khai
+ Reader --> UC_Browse
+ Reader --> UC_Search
+ Reader --> UC_Trending
+ Reader --> UC_Detail
+ Reader --> UC_ChapterList
+ Reader --> UC_Read
+ Reader --> UC_Navigate
+ Reader --> UC_RecordRead
+ Reader --> UC_ViewComments
+ Reader --> UC_ViewRating
+ Reader --> UC_Register
+ Reader --> UC_Login
+
+ ' Thành viên kế thừa các chức năng công khai từ Người đọc
+ Member --> UC_Logout
+ Member --> UC_Me
+ Member --> UC_Profile
+ Member --> UC_EditProfile
+ Member --> UC_ChangePassword
+ Member --> UC_Forgot
+ Member --> UC_Reset
+ Member --> UC_OAuth
+ Member --> UC_Follow
+ Member --> UC_FollowList
+ Member --> UC_History
+ Member --> UC_Progress
+ Member --> UC_Notifications
+ Member --> UC_Settings
+ Member --> UC_Comment
+ Member --> UC_EditComment
+ Member --> UC_LikeComment
+ Member --> UC_Rate
+
+ ' Nhân viên nội dung: editor và admin đều được phép vào CMS
+ Editor --> UC_Dashboard
+ Editor --> UC_AdminManga
+ Editor --> UC_AdminChapter
+ Editor --> UC_Upload
+ Editor --> UC_Publish
+ Editor --> UC_Moderate
+
+ ' Chỉ admin có các quyền quản trị người dùng và audit
+ Admin --> UC_Role
+ Admin --> UC_Audit
+
+ ' Tích hợp bên ngoài (được điều khiển bởi cấu hình)
+ SMTP --> UC_Forgot
+ Google --> UC_OAuth
+ XProvider --> UC_OAuth
+ UC_OAuth ..> UC_Exchange : <<include>>
+
+ note bottom of UC_Search
+   Search được thực hiện ở Angular: tải danh sách truyện,
+   sau đó lọc cục bộ theo title, author và genres.
+   Không có endpoint tìm kiếm riêng trong Flask backend.
+ end note
+
+ note bottom of UC_Reset
+   Backend có forgot/reset password nhưng bị khóa theo
+   PASSWORD_RESET_ENABLED=false mặc định; SMTP_HOST cũng
+   phải được cấu hình. Không bật trong bản triển khai này.
+ end note
+
+ note bottom of UC_OAuth
+   Google / X OAuth có code + PKCE, nhưng OAUTH_ENABLED=false
+   mặc định theo config và hướng dẫn repo.
+ end note
+
+ note bottom of UC_Role
+   Role được lưu ở StaffRole: reader (mặc định), editor, admin.
+   API CMS yêu cầu editor/admin; quản lý role và audit chỉ admin.
+ end note
+@enduml
