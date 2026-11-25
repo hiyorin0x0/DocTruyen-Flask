@@ -1136,3 +1136,154 @@ a:active {
   background-color: #ffffff;
   color: #111827;
 }
+
+
+/* Comprehensive Global Light Mode Fixes (Reader, Detail, Comments, Admin, AI Modal, Mobile Search) */
+[data-theme='light'] .reader-top > a.reader-back-btn,
+[data-theme='light'] .reader-top > button {
+  background: rgba(17, 24, 39, 0.08) !important;
+  color: #111827 !important;
+  border-radius: 999px;
+}
+
+[data-theme='light'] .reader-top > a.reader-back-btn:hover,
+[data-theme='light'] .reader-top > button:hover {
+  background: rgba(214, 60, 130, 0.14) !important;
+  color: #d63c82 !important;
+}
+
+[data-theme='light'] .reader-bottom button,
+[data-theme='light'] .reader-actions > * {
+  background: rgba(17, 24, 39, 0.07) !important;
+  color: #111827 !important;
+}
+
+[data-theme='light'] .leaf-face {
+  background: #eef0f5 !important;
+}
+
+[data-theme='light'] .leaf-paper-back {
+  background: #f5f6fa !important;
+}
+
+[data-theme='light'] .book-page-hud {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(17, 24, 39, 0.14) !important;
+  color: #111827 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+/* Mobile Search Pill in Light Mode */
+[data-theme='light'] .mobile-search-bar > div {
+  background: #f3f4f6 !important;
+  border-color: rgba(17, 24, 39, 0.16) !important;
+}
+
+/* Manga Detail & Comments in Light Mode */
+[data-theme='light'] .follow-button {
+  background: rgba(17, 24, 39, 0.07) !important;
+  color: #111827 !important;
+  border: 1px solid rgba(17, 24, 39, 0.14) !important;
+}
+
+[data-theme='light'] .follow-button.followed {
+  background: rgba(214, 60, 130, 0.14) !important;
+  color: #d63c82 !important;
+  border-color: rgba(214, 60, 130, 0.4) !important;
+}
+
+[data-theme='light'] .chapters-heading input {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid rgba(17, 24, 39, 0.16) !important;
+}
+
+[data-theme='light'] .comments-section,
+[data-theme='light'] .comment-item,
+[data-theme='light'] .comment-form textarea {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-color: rgba(17, 24, 39, 0.12) !important;
+}
+
+[data-theme='light'] .comments-section small,
+[data-theme='light'] .comments-section .muted,
+[data-theme='light'] .offline-page p,
+[data-theme='light'] .trending-page p {
+  color: #4b5563 !important;
+}
+
+/* AI Modal Light Mode (override component-scoped dark styles) */
+[data-theme='light'] .ai-modal {
+  background: #ffffff !important;
+  border-color: rgba(17, 24, 39, 0.12) !important;
+  color: #111827 !important;
+}
+
+[data-theme='light'] .ai-header h2,
+[data-theme='light'] .ai-rec-top h3 {
+  color: #111827 !important;
+}
+
+[data-theme='light'] .ai-header p,
+[data-theme='light'] .ai-rec-meta {
+  color: #6b7280 !important;
+}
+
+[data-theme='light'] .ai-chip,
+[data-theme='light'] .ai-summary-bar,
+[data-theme='light'] .ai-rec-card {
+  background: #f3f4f8 !important;
+  border-color: rgba(17, 24, 39, 0.1) !important;
+  color: #1f2937 !important;
+}
+
+[data-theme='light'] .ai-rec-card:hover {
+  background: #eaecf4 !important;
+  border-color: rgba(214, 60, 130, 0.45) !important;
+}
+
+[data-theme='light'] .ai-input {
+  background: #f8f9fc !important;
+  border-color: rgba(17, 24, 39, 0.16) !important;
+  color: #111827 !important;
+}
+
+[data-theme='light'] .ai-summary,
+[data-theme='light'] .ai-rec-reason {
+  color: #374151 !important;
+}
+
+[data-theme='light'] .ai-close {
+  color: #4b5563 !important;
+  border-color: rgba(17, 24, 39, 0.14) !important;
+}
+
+/* Admin CMS in Light Mode */
+[data-theme='light'] .admin-page,
+[data-theme='light'] .admin-shell {
+  color: #111827 !important;
+}
+
+[data-theme='light'] .admin-card,
+[data-theme='light'] .admin-panel,
+[data-theme='light'] .admin-sidebar,
+[data-theme='light'] .editor-modal {
+  background: #ffffff !important;
+  border-color: rgba(17, 24, 39, 0.12) !important;
+  color: #111827 !important;
+}
+
+[data-theme='light'] .admin-page input,
+[data-theme='light'] .admin-page textarea,
+[data-theme='light'] .admin-page select {
+  background: #f8f9fc !important;
+  color: #111827 !important;
+  border-color: rgba(17, 24, 39, 0.18) !important;
+}
+
+[data-theme='light'] .admin-page p,
+[data-theme='light'] .admin-page small,
+[data-theme='light'] .admin-page label {
+  color: #374151 !important;
+}
