@@ -5,6 +5,7 @@ import { switchMap, catchError } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MangaService, MangaItem, ChapterItem } from '../../services/manga.service';
+import { TransitionStateService } from '../../shared/manga-card.component';
 
 @Component({
   selector: 'app-manga-detail',
@@ -32,6 +33,7 @@ export class MangaDetailComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private mangaService: MangaService,
+    private transition: TransitionStateService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -39,22 +41,31 @@ export class MangaDetailComponent implements OnInit, OnDestroy {
     this.route.paramMap
       .pipe(
         switchMap((params) => {
+          const id = params.get('id') || '';
           this.cancelDownload();
           this.selectedChapters.clear();
           this.downloadMessage = '';
-          this.loading = true;
           this.error = null;
-          return this.mangaService.getManga(params.get('id') || '').pipe(
+          // Mount preview manga synchronously so View Transitions morphs cover + title immediately!
+          const preview = this.transition.previewManga();
+          if (preview && preview.id === id) {
+            this.manga = { ...preview, chapters: preview.chapters || [] };
+            this.loading = false;
+            this.cdr.detectChanges();
+          } else {
+            this.loading = true;
+          }
+          return this.mangaService.getManga(id).pipe(
             catchError(() => {
-              this.error = 'Không thể tải thông tin truyện';
-              return of(null);
+              if (!this.manga) this.error = 'Không thể tải thông tin truyện';
+              return of(this.manga);
             }),
           );
         }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((data) => {
-        this.manga = data;
+        if (data) this.manga = data;
         this.loading = false;
         this.cdr.detectChanges();
       });

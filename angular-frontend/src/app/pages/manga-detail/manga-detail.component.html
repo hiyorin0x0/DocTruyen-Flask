@@ -21,8 +21,8 @@
       [alt]="manga.title"
     />
     <div class="detail-info">
-      <h1>{{ manga.title }}</h1>
-      <p>{{ manga.author || 'Đang cập nhật tác giả' | translate }}</p>
+      <h1 style="view-transition-name: manga-hero-title">{{ manga.title }}</h1>
+      <p style="view-transition-name: manga-hero-meta">{{ manga.author || 'Đang cập nhật tác giả' | translate }}</p>
       <p class="detail-status">
         {{ manga.status }}
         <span>· {{ manga.chapters?.length || 0 }} {{ 'chương' | translate }}</span>

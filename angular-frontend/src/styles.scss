@@ -408,9 +408,90 @@ app-header input:focus-visible {
    Raiku / DocTruyen Native Motion, iOS Liquid Glass Popovers & View Transitions
    ========================================================================== */
 
-/* Keep fixed chrome pinned across View Transitions */
-app-header > header {
+/* Keep fixed chrome pinned across View Transitions + allow child popovers to blur page behind header */
+.raiku-header-shell {
   view-transition-name: raiku-header;
+  isolation: auto;
+}
+
+.raiku-header-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(17, 19, 25, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: none;
+}
+
+/* Native Raiku AI Button ("AI" + animated star) */
+@keyframes raikuStarPulse {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.14) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes raikuStarTwinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.raiku-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: #1c1e24;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e5e7eb;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.16s ease;
+}
+
+.raiku-ai-btn:hover,
+.raiku-ai-btn.is-active {
+  border-color: rgba(242, 127, 181, 0.65);
+  color: var(--sakura);
+  background: rgba(242, 127, 181, 0.1);
+  box-shadow: 0 0 16px rgba(242, 127, 181, 0.18);
+}
+
+.raiku-ai-star {
+  width: 16px;
+  height: 16px;
+  color: var(--sakura);
+  overflow: visible;
+}
+
+.raiku-ai-star .star-main {
+  transform-origin: 9px 12px;
+  animation: raikuStarPulse 3.6s ease-in-out infinite;
+}
+
+.raiku-ai-star .star-sub {
+  transform-origin: 18px 6px;
+  animation: raikuStarTwinkle 2.4s ease-in-out infinite;
+}
+
+.raiku-ai-btn:hover .raiku-ai-star .star-main {
+  animation-duration: 1.4s;
 }
 
 .mobile-tabs {
@@ -452,9 +533,11 @@ app-header > header {
   animation: raikuPageIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Shared-Element Manga Cover Morph (Card -> Detail Poster) */
-::view-transition-group(manga-hero-cover) {
-  animation-duration: 0.44s;
+/* Shared-Element Manga Morph (Card Cover + Title + Meta -> Detail Page) */
+::view-transition-group(manga-hero-cover),
+::view-transition-group(manga-hero-title),
+::view-transition-group(manga-hero-meta) {
+  animation-duration: 0.46s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -463,6 +546,13 @@ app-header > header {
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+::view-transition-old(manga-hero-title),
+::view-transition-new(manga-hero-title),
+::view-transition-old(manga-hero-meta),
+::view-transition-new(manga-hero-meta) {
+  overflow: visible;
 }
 
 /* iOS 26/27 Liquid Glass Spring Popovers (Search & Notifications) */
@@ -509,13 +599,13 @@ app-header > header {
 }
 
 .ios-popover {
-  background: rgba(24, 26, 34, 0.82);
-  backdrop-filter: blur(28px) saturate(185%);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 22, 29, 0.68);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
     0 24px 56px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
   animation: iosPopoverSpring 0.38s cubic-bezier(0.22, 1.18, 0.36, 1) both;
 }
 

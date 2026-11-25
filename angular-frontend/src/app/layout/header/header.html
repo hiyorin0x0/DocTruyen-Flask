@@ -1,5 +1,5 @@
 <header
-  class="h-[58px] bg-[#111319]/90 backdrop-blur-md fixed top-0 inset-x-0 z-50 flex items-center px-3 sm:px-4"
+  class="raiku-header-shell h-[58px] fixed top-0 inset-x-0 z-50 flex items-center px-3 sm:px-4"
 >
   <!-- NORMAL HEADER (Desktop, or Mobile when not searching) -->
   <ng-container *ngIf="!isMobileSearchOpen">
@@ -118,22 +118,30 @@
         </svg>
       </button>
 
-      <!-- Native AI Recommender Icon Button (matches Raiku header icons) -->
+      <!-- Native Raiku AI Button (Text "AI" + Animated Star) -->
       <button
         type="button"
         (click)="openAiRecommender()"
-        class="p-2 text-gray-300 hover:text-sakura rounded-full hover:bg-white/10 transition-colors cursor-pointer"
-        [class.text-sakura]="ai.isOpen()"
+        class="raiku-ai-btn"
+        [class.is-active]="ai.isOpen()"
         title="Gợi ý truyện bằng AI"
         aria-label="Gợi ý truyện bằng AI"
       >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <svg class="raiku-ai-star" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path
+            class="star-main"
             stroke-linecap="round"
             stroke-linejoin="round"
             d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"
           ></path>
+          <path
+            class="star-sub"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z"
+          ></path>
         </svg>
+        <span>AI</span>
       </button>
 
       <a
