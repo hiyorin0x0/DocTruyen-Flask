@@ -63,6 +63,17 @@ const routes: Routes = [
   { path: '**', component: NotFoundComponent },
 ];
 
+function routeRank(url: string): number {
+  const path = (url || '/').split('?')[0].split('#')[0];
+  if (/^\/comic\/[^/]+\/[^/]+/.test(path)) return 20;
+  if (/^\/comic\/[^/]+/.test(path)) return 10;
+  if (path === '/' || path === '') return 0;
+  if (path.startsWith('/genre') || path.startsWith('/trending') || path.startsWith('/search')) return 1;
+  if (path.startsWith('/follow') || path.startsWith('/history') || path.startsWith('/library') || path.startsWith('/offline')) return 2;
+  if (path.startsWith('/account') || path.startsWith('/login') || path.startsWith('/settings') || path.startsWith('/about') || path.startsWith('/admin') || path.startsWith('/app')) return 3;
+  return 1;
+}
+
 @NgModule({
   imports: [RouterModule],
   exports: [RouterModule],
@@ -70,7 +81,15 @@ const routes: Routes = [
     provideRouter(
       routes,
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
-      withViewTransitions(),
+      withViewTransitions({
+        onViewTransitionCreated({ from, to }) {
+          if (typeof document === 'undefined') return;
+          const fromUrl = '/' + from.url.map((s) => s.path).join('/');
+          const toUrl = '/' + to.url.map((s) => s.path).join('/');
+          const dir = routeRank(toUrl) < routeRank(fromUrl) ? 'back' : 'forward';
+          document.documentElement.setAttribute('data-nav-dir', dir);
+        },
+      }),
     ),
   ],
 })

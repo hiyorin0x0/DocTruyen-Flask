@@ -497,39 +497,65 @@ app-header input:focus-visible {
   view-transition-name: raiku-mobile-tabs;
 }
 
-/* Native Cross-Page View Transitions (Home <-> Genre <-> Library <-> Detail <-> Reader) */
-@keyframes raikuPageOut {
+/* Native Direction-Aware Cross-Page View Transitions */
+@keyframes raikuPageOutLeft {
   from {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
   }
   to {
     opacity: 0;
-    transform: translate3d(-18px, 0, 0) scale(0.985);
-    filter: blur(2px);
+    transform: translate3d(-24px, 0, 0);
   }
 }
 
-@keyframes raikuPageIn {
+@keyframes raikuPageInFromRight {
   from {
     opacity: 0;
-    transform: translate3d(22px, 0, 0) scale(0.985);
-    filter: blur(2px);
+    transform: translate3d(28px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes raikuPageOutRight {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+}
+
+@keyframes raikuPageInFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 ::view-transition-old(root) {
-  animation: raikuPageOut 0.28s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: raikuPageOutLeft 0.26s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 ::view-transition-new(root) {
-  animation: raikuPageIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: raikuPageInFromRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-nav-dir='back']::view-transition-old(root) {
+  animation: raikuPageOutRight 0.26s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+[data-nav-dir='back']::view-transition-new(root) {
+  animation: raikuPageInFromLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Shared-Element Manga Morph (Card Cover + Title + Meta -> Detail Page) */
