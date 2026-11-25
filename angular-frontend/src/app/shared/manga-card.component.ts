@@ -1,14 +1,24 @@
-import { Component, Input } from '@angular/core';
+import { Component, Injectable, Input, inject, signal } from '@angular/core';
 import { MangaItem } from '../services/manga.service';
+
+@Injectable({ providedIn: 'root' })
+export class TransitionStateService {
+  readonly activeMangaId = signal<string | null>(null);
+}
+
 @Component({
   selector: 'app-manga-card',
   standalone: false,
-  template: `<a class="manga-card" [routerLink]="['/comic', manga.id]"
+  template: `<a
+    class="manga-card"
+    [routerLink]="['/comic', manga.id]"
+    (click)="transition.activeMangaId.set(manga.id)"
     ><div class="manga-cover">
       <img
         appImageFallback
         [src]="manga.cover_image_url"
         [alt]="manga.title"
+        [style.view-transition-name]="transition.activeMangaId() === manga.id ? 'manga-hero-cover' : null"
         loading="lazy"
         referrerpolicy="no-referrer"
       /><span class="cover-label">{{ manga.status }}</span>
@@ -23,5 +33,6 @@ import { MangaItem } from '../services/manga.service';
   >`,
 })
 export class MangaCardComponent {
+  readonly transition = inject(TransitionStateService);
   @Input({ required: true }) manga!: MangaItem;
 }
