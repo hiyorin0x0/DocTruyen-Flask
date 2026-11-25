@@ -37,6 +37,8 @@ def create_app(config_class=Config):
     app.register_blueprint(features, url_prefix='/api')
     from app.admin import admin
     app.register_blueprint(admin, url_prefix='/api/admin')
+    from app.ai_recommend import ai_bp
+    app.register_blueprint(ai_bp, url_prefix='/api/ai')
 
     @jwt.token_in_blocklist_loader
     def token_revoked(header, payload):

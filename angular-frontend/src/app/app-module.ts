@@ -18,6 +18,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
 import { MangaCardComponent } from './shared/manga-card.component';
+import { AiRecommenderComponent } from './shared/ai-recommender.component';
 import { HomeComponent } from './home/home.component';
 import { Header } from './layout/header/header';
 import { Sidebar } from './layout/sidebar/sidebar';
@@ -51,7 +52,7 @@ import { SearchComponent } from './pages/search/search.component';
     GenreComponent,
     SearchComponent,
   ],
-  imports: [BrowserModule, FormsModule, TranslationModule, AppRoutingModule],
+  imports: [BrowserModule, FormsModule, TranslationModule, AppRoutingModule, AiRecommenderComponent],
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),

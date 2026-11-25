@@ -402,3 +402,133 @@ app-header input:focus-visible {
   src: url('/assets/fonts/caveat-latin-ext-700-normal.woff2') format('woff2');
   unicode-range: U+0100-024F, U+1E00-1EFF, U+20AB;
 }
+
+
+/* ==========================================================================
+   Raiku / DocTruyen Enhanced Motion & Sakura Ambient Animations
+   ========================================================================== */
+
+@keyframes raikuFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes raikuAmbientGlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+  }
+}
+
+@keyframes raikuSheenSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+/* Subtle ambient Sakura radial aura behind the dark canvas */
+body::before {
+  content: '';
+  position: fixed;
+  top: -180px;
+  right: -120px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 127, 181, 0.16) 0%, rgba(168, 85, 247, 0.06) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+  animation: raikuAmbientGlow 9s ease-in-out infinite;
+}
+
+.app-content {
+  position: relative;
+  z-index: 1;
+  animation: raikuFadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Manga Card 3D Hover Lift, Sakura Glow & Glossy Sheen */
+.manga-card {
+  position: relative;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease;
+  animation: raikuFadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.manga-card:nth-child(2) { animation-delay: 45ms; }
+.manga-card:nth-child(3) { animation-delay: 90ms; }
+.manga-card:nth-child(4) { animation-delay: 135ms; }
+.manga-card:nth-child(5) { animation-delay: 180ms; }
+.manga-card:nth-child(6) { animation-delay: 225ms; }
+.manga-card:nth-child(7) { animation-delay: 270ms; }
+.manga-card:nth-child(8) { animation-delay: 315ms; }
+
+.manga-card .manga-cover {
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.manga-card .manga-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-140%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.manga-card .manga-cover img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+
+.manga-card:hover {
+  transform: translateY(-6px);
+}
+
+.manga-card:hover .manga-cover {
+  box-shadow: 0 14px 32px rgba(242, 127, 181, 0.28), 0 0 0 1.5px rgba(242, 127, 181, 0.65);
+}
+
+.manga-card:hover .manga-cover::after {
+  animation: raikuSheenSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.manga-card:hover .manga-cover img {
+  transform: scale(1.07);
+  filter: brightness(1.06);
+}
+
+.manga-card:hover h3 {
+  color: var(--sakura);
+  transition: color 0.2s ease;
+}
+
+/* Smooth button & interactive micro-transitions */
+button,
+a {
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .app-content,
+  .manga-card,
+  .manga-card:hover .manga-cover::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

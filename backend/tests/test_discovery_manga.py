@@ -140,6 +140,23 @@ class TestDiscoveryAndReader(unittest.TestCase):
         self.assertEqual(data[0]["manga_id"], "one-piece")
         self.assertEqual(data[0]["views"], 2)
 
+    # AI Manga Recommendation endpoint
+    def test_ai_recommend_returns_matching_published_mangas(self):
+        # Empty prompt -> 400
+        self.assertEqual(self.client.post("/api/ai/recommend", json={"prompt": ""}).status_code, 400)
+
+        res = self.client.post(
+            "/api/ai/recommend",
+            json={"prompt": "Mình thích truyện hành động đã hoàn thành"},
+        )
+        self.assertEqual(res.status_code, 200)
+        body = res.json
+        self.assertIn("recommendations", body)
+        self.assertGreaterEqual(len(body["recommendations"]), 1)
+        ids = {r["id"] for r in body["recommendations"]}
+        self.assertNotIn("secret-draft", ids)
+        self.assertIn("naruto", ids)
+
 
 if __name__ == "__main__":
     unittest.main()
