@@ -159,11 +159,6 @@
                 [alt]="'Trang truyện'"
                 draggable="false"
               />
-              <div
-                *ngIf="flipDir"
-                class="book-cast-shadow"
-                [style.opacity]="flipShadowOpacity * 0.45"
-              ></div>
             </div>
 
             <!-- Turning 3D single leaf anchored at the fixed spine edge -->
@@ -176,11 +171,9 @@
             >
               <div class="leaf-face leaf-front">
                 <img [src]="leaf.image_url" [alt]="'Trang đang lật'" draggable="false" />
-                <div class="leaf-curl-light" [style.opacity]="flipShadowOpacity"></div>
               </div>
               <div class="leaf-face leaf-back">
                 <div class="leaf-paper-back"></div>
-                <div class="leaf-curl-light is-back" [style.opacity]="flipShadowOpacity * 0.8"></div>
               </div>
             </div>
           </div>
@@ -197,11 +190,6 @@
                 [alt]="'Trang trái'"
                 draggable="false"
               />
-              <div
-                *ngIf="doubleTurningSide === 'left'"
-                class="book-cast-shadow cast-left"
-                [style.opacity]="flipShadowOpacity * 0.42"
-              ></div>
             </div>
 
             <!-- Static Right Half -->
@@ -212,11 +200,6 @@
                 [alt]="'Trang phải'"
                 draggable="false"
               />
-              <div
-                *ngIf="doubleTurningSide === 'right'"
-                class="book-cast-shadow cast-right"
-                [style.opacity]="flipShadowOpacity * 0.42"
-              ></div>
             </div>
 
             <!-- Active Turning Leaf (either Left half or Right half pivots around center) -->
@@ -235,7 +218,6 @@
                   [alt]="'Mặt trước trang lật'"
                   draggable="false"
                 />
-                <div class="leaf-curl-light" [style.opacity]="flipShadowOpacity"></div>
               </div>
               <div class="leaf-face leaf-back">
                 <img
@@ -244,7 +226,6 @@
                   [alt]="'Mặt sau trang lật'"
                   draggable="false"
                 />
-                <div class="leaf-curl-light is-back" [style.opacity]="flipShadowOpacity * 0.75"></div>
               </div>
             </div>
           </div>
