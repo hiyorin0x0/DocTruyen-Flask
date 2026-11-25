@@ -1044,3 +1044,66 @@ a:active {
   color: #111827 !important;
   border-color: rgba(17, 24, 39, 0.14) !important;
 }
+
+
+/* Auth (Login / Register / Profile) in Light Mode */
+[data-theme='light'] .account-page,
+[data-theme='light'] .account-page.guest-page {
+  background: #ffffff !important;
+  border: 1px solid rgba(17, 24, 39, 0.1) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+  color: #111827 !important;
+}
+
+[data-theme='light'] .guest-page::before {
+  opacity: 0.16;
+}
+
+[data-theme='light'] .account-page h1,
+[data-theme='light'] .account-page h2,
+[data-theme='light'] .account-page p,
+[data-theme='light'] .account-page a {
+  color: #111827;
+}
+
+[data-theme='light'] .account-page label,
+[data-theme='light'] .account-page.guest-page label {
+  color: #374151 !important;
+}
+
+[data-theme='light'] .account-page input,
+[data-theme='light'] .account-page select {
+  background: #f8f9fc !important;
+  color: #111827 !important;
+  border-color: rgba(17, 24, 39, 0.2) !important;
+}
+
+[data-theme='light'] .account-page.guest-page input {
+  background: transparent !important;
+  color: #111827 !important;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.3) !important;
+}
+
+[data-theme='light'] .account-page input::placeholder {
+  color: #6b7280 !important;
+}
+
+[data-theme='light'] .account-page input:focus,
+[data-theme='light'] .account-page select:focus {
+  border-color: #d63c82 !important;
+}
+
+[data-theme='light'] .password-toggle {
+  color: #4b5563 !important;
+}
+
+[data-theme='light'] .guest-page .account-links,
+[data-theme='light'] .account-links {
+  border-top-color: rgba(17, 24, 39, 0.1) !important;
+}
+
+[data-theme='light'] .account-toolbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #111827 !important;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.08);
+}
