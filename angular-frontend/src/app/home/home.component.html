@@ -77,8 +77,12 @@
         <a routerLink="/trending">{{ 'Xem tất cả ›' | translate }}</a>
       </div>
       <div class="hot-track">
-        <div *ngFor="let group of hotGroups" class="hot-group">
-          <a *ngFor="let manga of group" class="hot-card" [routerLink]="['/comic', manga.id]"
+        <div *ngFor="let group of hotGroups; trackBy: trackByGroupIndex" class="hot-group">
+          <a
+            *ngFor="let manga of group; trackBy: trackByMangaId"
+            class="hot-card"
+            [routerLink]="['/comic', manga.id]"
+            (click)="transition.prepareTransition(manga, $event)"
             ><div class="hot-cover">
               <img
                 appImageFallback

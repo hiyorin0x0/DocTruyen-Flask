@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectorRef, DestroyRef } from '@an
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MangaService, MangaItem } from '../services/manga.service';
+import { TransitionStateService } from '../shared/manga-card.component';
 
 @Component({
   selector: 'app-home',
@@ -11,6 +12,8 @@ import { MangaService, MangaItem } from '../services/manga.service';
 })
 export class HomeComponent implements OnInit, OnDestroy {
   mangas: MangaItem[] = [];
+  sliders: MangaItem[] = [];
+  hotGroups: MangaItem[][] = [];
   sliderIndex = 0;
   private intervalId: any;
   loading = true;
@@ -21,6 +24,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private destroyRef: DestroyRef,
     private mangaService: MangaService,
     private router: Router,
+    public transition: TransitionStateService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -32,6 +36,9 @@ export class HomeComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (data) => {
           this.mangas = data;
+          this.sliders = data.slice(0, 5);
+          const hot = data.slice(0, 9);
+          this.hotGroups = [0, 3, 6].map((i) => hot.slice(i, i + 3)).filter((g) => g.length);
           this.loading = false;
           this.startSlider();
           this.cdr.detectChanges();
@@ -42,6 +49,14 @@ export class HomeComponent implements OnInit, OnDestroy {
           this.cdr.detectChanges();
         },
       });
+  }
+
+  trackByMangaId(_index: number, item: MangaItem): string {
+    return item.id;
+  }
+
+  trackByGroupIndex(index: number): number {
+    return index;
   }
 
   ngOnDestroy(): void {
@@ -60,20 +75,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     }, 6000);
   }
 
-  get sliders(): MangaItem[] {
-    return this.mangas.slice(0, 5);
-  }
-
   get currentSlider(): MangaItem | null {
     return this.sliders[this.sliderIndex] || this.mangas[0] || null;
-  }
-
-  get hotMangas(): MangaItem[] {
-    return this.mangas.slice(0, 9);
-  }
-
-  get hotGroups(): MangaItem[][] {
-    return [0, 3, 6].map((i) => this.hotMangas.slice(i, i + 3)).filter((g) => g.length);
   }
   pauseSlider(): void {
     clearInterval(this.intervalId);

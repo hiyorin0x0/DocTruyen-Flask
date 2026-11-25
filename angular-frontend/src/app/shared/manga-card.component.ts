@@ -3,7 +3,38 @@ import { MangaItem } from '../services/manga.service';
 
 @Injectable({ providedIn: 'root' })
 export class TransitionStateService {
-  readonly activeMangaId = signal<string | null>(null);
+  readonly previewManga = signal<MangaItem | null>(null);
+
+  prepareTransition(manga: MangaItem, event?: Event): void {
+    this.previewManga.set(manga);
+    if (typeof document === 'undefined') return;
+    // Clear any stale view-transition-name on other cards before snapshot
+    document
+      .querySelectorAll<HTMLElement>('[data-vt-active="1"]')
+      .forEach((el) => {
+        el.style.viewTransitionName = '';
+        el.removeAttribute('data-vt-active');
+      });
+
+    const target = event?.currentTarget as HTMLElement | null;
+    if (!target) return;
+    const img = target.querySelector<HTMLElement>('img');
+    const title = target.querySelector<HTMLElement>('h3, h1');
+    const meta = target.querySelector<HTMLElement>('.hot-info p, .cover-bottom, .hero-author');
+
+    if (img) {
+      img.style.viewTransitionName = 'manga-hero-cover';
+      img.setAttribute('data-vt-active', '1');
+    }
+    if (title) {
+      title.style.viewTransitionName = 'manga-hero-title';
+      title.setAttribute('data-vt-active', '1');
+    }
+    if (meta) {
+      meta.style.viewTransitionName = 'manga-hero-meta';
+      meta.setAttribute('data-vt-active', '1');
+    }
+  }
 }
 
 @Component({
@@ -12,13 +43,12 @@ export class TransitionStateService {
   template: `<a
     class="manga-card"
     [routerLink]="['/comic', manga.id]"
-    (click)="transition.activeMangaId.set(manga.id)"
+    (click)="transition.prepareTransition(manga, $event)"
     ><div class="manga-cover">
       <img
         appImageFallback
         [src]="manga.cover_image_url"
         [alt]="manga.title"
-        [style.view-transition-name]="transition.activeMangaId() === manga.id ? 'manga-hero-cover' : null"
         loading="lazy"
         referrerpolicy="no-referrer"
       /><span class="cover-label">{{ manga.status }}</span>
