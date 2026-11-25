@@ -550,11 +550,11 @@ app-header input:focus-visible {
   animation: raikuPageInFromRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-[data-nav-dir='back']::view-transition-old(root) {
+html[data-nav-dir='back']::view-transition-old(root) {
   animation: raikuPageOutRight 0.26s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
-[data-nav-dir='back']::view-transition-new(root) {
+html[data-nav-dir='back']::view-transition-new(root) {
   animation: raikuPageInFromLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 

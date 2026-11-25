@@ -4,6 +4,7 @@ import { AboutComponent } from './pages/settings/about.component';
 import { TrendingComponent } from './pages/trending/trending.component';
 import { NgModule } from '@angular/core';
 import {
+  ActivatedRouteSnapshot,
   RouterModule,
   Routes,
   provideRouter,
@@ -63,6 +64,16 @@ const routes: Routes = [
   { path: '**', component: NotFoundComponent },
 ];
 
+function snapshotPath(snap: ActivatedRouteSnapshot | null): string {
+  const segs: string[] = [];
+  let cur = snap;
+  while (cur) {
+    for (const s of cur.url) segs.push(s.path);
+    cur = cur.firstChild;
+  }
+  return '/' + segs.join('/');
+}
+
 function routeRank(url: string): number {
   const path = (url || '/').split('?')[0].split('#')[0];
   if (/^\/comic\/[^/]+\/[^/]+/.test(path)) return 20;
@@ -84,8 +95,8 @@ function routeRank(url: string): number {
       withViewTransitions({
         onViewTransitionCreated({ from, to }) {
           if (typeof document === 'undefined') return;
-          const fromUrl = '/' + from.url.map((s) => s.path).join('/');
-          const toUrl = '/' + to.url.map((s) => s.path).join('/');
+          const fromUrl = snapshotPath(from);
+          const toUrl = snapshotPath(to);
           const dir = routeRank(toUrl) < routeRank(fromUrl) ? 'back' : 'forward';
           document.documentElement.setAttribute('data-nav-dir', dir);
         },
