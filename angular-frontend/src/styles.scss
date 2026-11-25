@@ -1107,3 +1107,32 @@ a:active {
   color: #111827 !important;
   border-bottom: 1px solid rgba(17, 24, 39, 0.08);
 }
+
+
+/* Settings & Global Form Controls in Light Mode */
+[data-theme='light'] .settings-page label {
+  border-bottom-color: rgba(17, 24, 39, 0.1) !important;
+  color: #111827;
+}
+
+[data-theme='light'] .settings-page h1,
+[data-theme='light'] .settings-page h2 {
+  color: #111827;
+}
+
+[data-theme='light'] .settings-page p {
+  color: #4b5563 !important;
+}
+
+[data-theme='light'] select,
+[data-theme='light'] .settings-page select,
+[data-theme='light'] textarea {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid rgba(17, 24, 39, 0.18) !important;
+}
+
+[data-theme='light'] select option {
+  background-color: #ffffff;
+  color: #111827;
+}
