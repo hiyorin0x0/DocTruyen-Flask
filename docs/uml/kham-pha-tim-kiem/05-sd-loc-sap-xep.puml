@@ -1,0 +1,35 @@
+@startuml 05-sd-loc-sap-xep
+title SD-04 Lọc & sắp xếp truyện
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+actor "Độc giả" as DG
+participant "Giao diện (Web)" as UI
+participant "StoryController" as SC
+participant "StoryService" as SS
+participant "Repository / CSDL" as SR
+DG -> UI : Chọn thể loại, trạng thái, số chương; nhấn Áp dụng
+UI -> SC : filter(criteria, page)
+SC -> SS : filter(criteria, page)
+SS -> SS : ghép tiêu chí (AND giữa các nhóm)
+SS -> SR : findByCriteria(criteria, page)
+SR --> SS : danh sách + tổng số
+SS --> SC : kết quả
+SC --> UI : JSON kết quả
+alt có kết quả
+  UI --> DG : Cập nhật lưới truyện + số lượng kết quả
+else không có kết quả
+  UI --> DG : Thông báo không tìm thấy phù hợp
+end
+DG -> UI : Đổi tiêu chí sắp xếp
+UI -> SC : filter(criteria + sortBy, page)
+SC -> SS : filter(criteria + sortBy, page)
+SS -> SR : findByCriteria(criteria, sortBy)
+SR --> UI : kết quả đã sắp xếp
+UI --> DG : Cập nhật danh sách
+DG -> UI : Nhấn Xóa bộ lọc
+UI -> SC : getList(mặc định: mới cập nhật)
+SC --> UI : danh sách ban đầu
+UI --> DG : Hiển thị lại toàn bộ
+@enduml

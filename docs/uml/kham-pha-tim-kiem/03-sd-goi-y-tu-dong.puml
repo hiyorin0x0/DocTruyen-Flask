@@ -1,0 +1,26 @@
+@startuml 03-sd-goi-y-tu-dong
+title SD-02 Gợi ý tìm kiếm tự động
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+actor "Độc giả" as DG
+participant "Giao diện (Web)" as UI
+participant "StoryController" as SC
+participant "StoryService" as SS
+participant "Repository / CSDL" as SR
+DG -> UI : Gõ từ khóa
+alt dưới 2 ký tự
+  UI -> UI : không hiển thị gợi ý
+else từ 2 ký tự trở lên
+  UI -> SC : suggest(keyword)
+  SC -> SS : suggest(keyword)
+  SS -> SR : searchByKeyword(keyword, top 5)
+  SR --> SS : tối đa 5 truyện
+  SS --> SC : danh sách gợi ý
+  SC --> UI : JSON gợi ý
+  UI --> DG : Dropdown: ảnh bìa nhỏ + tên truyện
+end
+DG -> UI : Nhấn vào một gợi ý
+UI --> DG : Chuyển đến trang chi tiết truyện
+@enduml

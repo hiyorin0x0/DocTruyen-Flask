@@ -1,0 +1,30 @@
+@startuml 02-sd-tim-kiem-tu-khoa
+title SD-01 Tìm kiếm truyện theo từ khóa
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+actor "Độc giả" as DG
+participant "Giao diện (Web)" as UI
+participant "StoryController" as SC
+participant "StoryService" as SS
+participant "Repository / CSDL" as SR
+DG -> UI : Nhập từ khóa, nhấn Tìm
+alt từ khóa rỗng
+  UI --> DG : Nhắc nhập từ khóa
+else từ khóa hợp lệ
+  UI -> SC : search(keyword, page)
+  SC -> SS : search(keyword, page)
+  SS -> SS : chuẩn hóa từ khóa (không dấu)
+  SS -> SR : searchByKeyword(keyword, page)
+  SR --> SS : danh sách truyện + tổng số
+  SS -> SS : saveHistory(userId, keyword) nếu đã đăng nhập
+  SS --> SC : kết quả
+  SC --> UI : JSON kết quả
+  alt có kết quả
+    UI --> DG : Hiển thị lưới truyện, tổng số, phân trang
+  else không có kết quả
+    UI --> DG : Thông báo + gợi ý truyện hot
+  end
+end
+@enduml

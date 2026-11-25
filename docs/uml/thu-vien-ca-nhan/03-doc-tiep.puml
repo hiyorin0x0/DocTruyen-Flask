@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+title Lưu lịch sử và đọc tiếp
+actor "Độc giả" as U
+participant "Angular" as A
+participant "MangaService" as S
+database "Bộ nhớ trình duyệt" as L
+participant "Flask API" as F
+database "Cơ sở dữ liệu" as D
+U -> A : Đọc một chương, chuyển trang
+A -> S : saveHistory(truyện, chương, trang, thời điểm)
+S -> L : Cập nhật mục gần nhất của truyện
+opt Thành viên, có mạng
+S -> F : PUT /api/library/history/{id} + JWT
+F -> F : Kiểm tra chương thuộc truyện và giới hạn trang
+alt Hợp lệ
+F -> D : Ghi HistoryManga và HistoryChapter
+F --> S : Tiến độ đã lưu
+else Không hợp lệ
+F --> S : Báo lỗi; không ghi dữ liệu
+end
+end
+U -> A : Lịch sử → Đọc tiếp
+A -> S : Lấy truyện và chương đã chọn
+alt Tải được nội dung
+A -> S : lastRead(mangaId)
+S --> A : Chương và trang gần nhất
+A --> U : Cùng chương: mở trang đã lưu trong giới hạn; khác chương: trang đầu
+else Không tải được
+A --> U : Báo lỗi và hướng dẫn mở chương đã tải nếu ngoại tuyến
+end
+opt Chọn Xóa trong lịch sử
+A -> S : removeHistory(mangaId)
+S -> L : Bỏ mục lịch sử, giữ danh sách theo dõi
+opt Đã đăng nhập và đồng bộ được
+S -> F : DELETE /api/library/history/{id}
+F -> D : Xóa lịch sử của tài khoản hiện tại
+end
+end
+@enduml
