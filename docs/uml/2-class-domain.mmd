@@ -1,0 +1,85 @@
+classDiagram
+  direction LR
+  class Manga {
+    +String id
+    +String title
+    +String description
+    +String author
+    +String cover_image_url
+    +String genres
+    +String status
+    +DateTime created_at
+    +DateTime updated_at
+  }
+  class Chapter {
+    +String id
+    +String manga_id
+    +String title
+    +Float chapter_number
+    +DateTime created_at
+  }
+  class ChapterImage {
+    +String id
+    +String chapter_id
+    +String image_url
+    +Int page_number
+  }
+  class MangaPublication {
+    +String manga_id
+    +Boolean published
+    +Boolean archived
+    +Int version
+  }
+  class ChapterPublication {
+    +String chapter_id
+    +Boolean published
+    +Boolean archived
+    +Int version
+  }
+  class ReadEvent {
+    +Int id
+    +String manga_id
+    +String chapter_id
+    +String visitor
+    +Date day
+  }
+  class User {
+    +String id
+    +String email
+  }
+  class Follow {
+    +Int id
+    +String manga_id
+    +String user_id
+    +String manga_name
+  }
+  class HistoryManga {
+    +Int id
+    +String manga_id
+    +String user_id
+    +String last_ch_id
+    +String last_ch_name
+  }
+  class HistoryChapter {
+    +Int id
+    +Int h_manga_id
+    +String ep_id
+    +SmallInt current_page
+    +SmallInt max_page
+  }
+  class ReaderSettings {
+    +String user_id
+    +JSON value
+  }
+  MangaPublication "0..1" -- "1" Manga : trạng thái xuất bản
+  ChapterPublication "0..1" -- "1" Chapter : trạng thái xuất bản
+  Manga "1" *-- "0..*" Chapter : có
+  Chapter "1" *-- "0..*" ChapterImage : gồm các trang
+  Chapter "1" -- "0..*" ReadEvent : lượt đọc
+  Manga "1" -- "0..*" ReadEvent : lượt đọc
+  User "1" *-- "0..*" Follow : theo dõi
+  User "1" *-- "0..*" HistoryManga : lịch sử đọc
+  HistoryManga "1" *-- "0..*" HistoryChapter : tiến độ từng chương
+  User "1" -- "0..1" ReaderSettings : tùy chọn đọc
+  Follow ..> Manga : manga_id (tham chiếu logic)
+  HistoryManga ..> Manga : manga_id (tham chiếu logic)

@@ -1,0 +1,17 @@
+flowchart TD
+  A([Đang đọc chương N]) --> B{Người dùng thao tác}
+  B -->|Bấm Chương tiếp hoặc Chương tiếp theo| C{Còn chương sau?}
+  B -->|Bấm Chương trước| D{Còn chương trước?}
+  B -->|Trang sau ở trang cuối hoặc tự cuộn hết chương| E{Bật Tự sang chương và còn chương sau?}
+  B -->|Chọn chương trong danh sách thả xuống| G[goToChapter]
+  C -->|Có| G
+  C -->|Không| H[Nút bị vô hiệu]
+  D -->|Có| G
+  D -->|Không| H
+  E -->|Có| G
+  E -->|Không| I[Dừng ở trang cuối, hiện khối Hết chương]
+  G --> J[Đổi URL thành /comic/:id/chap-:chapId]
+  J --> K[Lưu tiến độ chương cũ]
+  K --> L[Tải chương mới, page = 0 hoặc trang đã đọc]
+  L --> M[Ghi nhận lượt đọc và lịch sử]
+  M --> A

@@ -1,0 +1,42 @@
+sequenceDiagram
+  actor U as Độc giả
+  participant D as MangaDetailComponent
+  participant S as MangaService
+  participant A as Flask API /api/manga
+  participant C as catalog.py
+  participant DB as SQLite
+  U->>D: Mở /comic/:id
+  D->>D: loading = true
+  D->>S: getManga(id)
+  S->>A: GET /api/manga/{id}
+  A->>C: public_manga(id)
+  C->>DB: Truy vấn Manga và MangaPublication
+  alt Truyện không tồn tại, chưa xuất bản hoặc đã lưu trữ
+    C-->>A: 404
+    A-->>S: Lỗi 404
+    S->>S: Thử đọc bản offline
+    S-->>D: Lỗi nếu không có bản offline
+    D-->>U: Hiện thông báo lỗi và nút Trang chủ
+  else Truyện hợp lệ
+    A->>DB: Lấy Chapter và ChapterPublication
+    A->>A: Lọc chương đã xuất bản, sắp xếp theo chapter_number
+    A-->>S: 200 JSON gồm truyện và danh sách chương
+    S-->>D: MangaItem
+    D-->>U: Hiện ảnh bìa, thông tin, danh sách chương
+  end
+  opt Gõ vào ô tìm chương
+    U->>D: chapterSearch = "12"
+    D->>D: filteredChapters (khớp số hoặc tên)
+    D-->>U: Danh sách đã lọc
+  end
+  opt Bấm Đọc ngay
+    U->>D: readFirstChapter()
+    D->>D: Chọn chương có chapter_number nhỏ nhất
+    D-->>U: Chuyển tới /comic/:id/chap-:chapId
+  end
+  opt Bấm Theo dõi
+    U->>D: toggleFollow()
+    D->>S: toggleFollow(id)
+    S->>S: Cập nhật danh sách, lưu cục bộ, xếp hàng đồng bộ
+    Note over S,A: Tài khoản: PUT /api/library/follow/{id}. Khách: chỉ lưu trên thiết bị
+  end
