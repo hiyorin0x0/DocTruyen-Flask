@@ -116,7 +116,6 @@ interface AiRecommendResponse {
         <div *ngIf="!loading() && results().length > 0" class="ai-results">
           <div class="ai-summary-bar">
             <p class="ai-summary">{{ summary() }}</p>
-            <span class="ai-model-tag">{{ modelUsed() }}</span>
           </div>
 
           <div class="ai-card-list">
@@ -259,10 +258,6 @@ interface AiRecommendResponse {
       background: #1c1e24; border: 1px solid rgba(255,255,255,0.07);
     }
     .ai-summary { margin: 0; font-size: 13px; color: #e5e7eb; flex: 1; }
-    .ai-model-tag {
-      font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 999px;
-      background: rgba(242,127,181,0.12); color: #f27fb5;
-    }
 
     .ai-card-list { display: flex; flex-direction: column; gap: 8px; }
     .ai-rec-card {
