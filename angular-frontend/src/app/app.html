@@ -16,6 +16,7 @@
 <main class="app-content" [class.reader-content]="isReader" [class.account-content]="isAccount">
   <router-outlet></router-outlet>
 </main>
+<app-ai-recommender *ngIf="!isReader"></app-ai-recommender>
 <nav
   *ngIf="!isReader && !isAccount"
   class="mobile-tabs"
