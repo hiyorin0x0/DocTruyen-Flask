@@ -3,7 +3,16 @@
   [class.paged-mode]="isPagedMode"
 >
   <header class="reader-top" *ngIf="showTools">
-    <a [routerLink]="['/comic', mangaId]" [attr.aria-label]="'Quay lại chi tiết' | translate">‹</a>
+    <a
+      [routerLink]="['/comic', mangaId]"
+      class="reader-back-btn"
+      [attr.aria-label]="'Quay lại chi tiết' | translate"
+      [title]="'Quay lại chi tiết' | translate"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+      </svg>
+    </a>
     <div class="reader-title">
       <strong>{{ manga?.title || 'Đang tải…' | translate }}</strong
       ><small>{{ chapter?.title }}</small>
@@ -276,11 +285,4 @@
       {{ 'Chương tiếp ›' | translate }}
     </button>
   </footer>
-  <button
-    class="toggle-tools"
-    (click)="showTools = !showTools"
-    [attr.aria-label]="(showTools ? 'Ẩn thanh công cụ' : 'Hiện thanh công cụ') | translate"
-  >
-    {{ showTools ? '⌄' : '⌃' }}
-  </button>
 </div>

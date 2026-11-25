@@ -19,8 +19,29 @@
   top: 0;
   height: 58px;
 }
-.reader-top > a {
-  font-size: 30px;
+.reader-top > a.reader-back-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+.reader-top > a.reader-back-btn svg {
+  width: 22px;
+  height: 22px;
+}
+.reader-top > a.reader-back-btn:hover {
+  background: rgba(242, 127, 181, 0.18);
+  color: var(--sakura);
+}
+[data-theme='light'] .reader-top > a.reader-back-btn {
+  background: rgba(17, 24, 39, 0.07);
+  color: #111827;
 }
 .reader-title {
   flex: 1;
