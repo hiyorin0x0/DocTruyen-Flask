@@ -238,9 +238,12 @@ export class ReaderComponent implements OnInit, OnDestroy {
   get singleLeafTransform(): string {
     if (!this.flipDir) return 'rotateY(0deg)';
     const sign = this.isRtl ? 1 : -1;
-    const angle =
-      this.flipDir === 'next' ? sign * 180 * this.flipProgress : sign * 180 * (1 - this.flipProgress);
-    return `rotateY(${angle}deg)`;
+    const p = this.flipDir === 'next' ? this.flipProgress : 1 - this.flipProgress;
+    const angle = sign * 180 * p;
+    const curl = Math.sin(p * Math.PI);
+    const skew = sign * -2.2 * curl;
+    const lift = 18 * curl;
+    return `translateZ(${lift}px) rotateY(${angle}deg) skewY(${skew}deg)`;
   }
 
   // ---- Double-page open-book helpers (center spine, only 1 half turns) ----
@@ -293,12 +296,16 @@ export class ReaderComponent implements OnInit, OnDestroy {
   get doubleLeafTransform(): string {
     const side = this.doubleTurningSide;
     if (!side) return 'rotateY(0deg)';
-    const angle = side === 'right' ? -180 * this.flipProgress : 180 * this.flipProgress;
-    return `rotateY(${angle}deg)`;
+    const sign = side === 'right' ? -1 : 1;
+    const angle = sign * 180 * this.flipProgress;
+    const curl = Math.sin(this.flipProgress * Math.PI);
+    const skew = sign * -2.4 * curl;
+    const lift = 22 * curl;
+    return `translateZ(${lift}px) rotateY(${angle}deg) skewY(${skew}deg)`;
   }
 
   get flipShadowOpacity(): number {
-    return Math.sin(this.flipProgress * Math.PI) * 0.52;
+    return Math.sin(this.flipProgress * Math.PI) * 0.65;
   }
 
   onBookPointerDown(e: PointerEvent) {
@@ -399,7 +406,7 @@ export class ReaderComponent implements OnInit, OnDestroy {
       this.flipDir = null;
       this.flipProgress = 0;
       this.cdr.detectChanges();
-    }, 460);
+    }, 620);
   }
   scrollToPage() {
     document.getElementById('reader-page-' + this.page)?.scrollIntoView({ block: 'start' });

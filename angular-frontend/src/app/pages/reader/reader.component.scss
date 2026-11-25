@@ -209,7 +209,7 @@ select {
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  perspective: 2400px;
+  perspective: 1650px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -226,23 +226,6 @@ select {
   width: 100vw;
   height: 100dvh;
   transform-style: preserve-3d;
-}
-
-.book-spine-edge {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 24px;
-  z-index: 20;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.08) 55%, transparent);
-}
-
-.book-spine-edge.is-right {
-  left: auto;
-  right: 0;
-  background: linear-gradient(270deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.08) 55%, transparent);
 }
 
 .book-sheet.sheet-under {
@@ -268,10 +251,11 @@ select {
   transform-style: preserve-3d;
   will-change: transform;
   z-index: 15;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.35));
 }
 
 .book-leaf.is-animating {
-  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.62s cubic-bezier(0.25, 0.88, 0.25, 1);
 }
 
 .single-leaf {
@@ -301,23 +285,55 @@ select {
 .leaf-paper-back {
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #1b1e26, #13151b 50%, #1d2029);
+  background: linear-gradient(90deg, #1b1e26, #14171f 50%, #1d2029);
 }
 
 [data-theme='light'] .leaf-paper-back {
   background: linear-gradient(90deg, #e5e7ef, #f7f8fc 50%, #dfe3ee);
 }
 
-.leaf-shade,
+/* Soft paper-curl highlight + feathered fold shadow */
+.leaf-curl-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(255, 255, 255, 0.14) 22%,
+    transparent 52%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  transition: opacity 0.12s linear;
+}
+
+.leaf-curl-light.is-back {
+  background: linear-gradient(
+    270deg,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(255, 255, 255, 0.14) 22%,
+    transparent 52%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+}
+
 .book-cast-shadow {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.12) 45%, rgba(0, 0, 0, 0.32));
-  transition: opacity 0.08s linear;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.36), transparent 65%);
+  transition: opacity 0.12s linear;
 }
 
-/* ---- Double-Page Open Book: Central Spine Gutter, Only 1 Half Turns ---- */
+.book-cast-shadow.cast-left {
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.36), transparent 65%);
+}
+
+.book-cast-shadow.cast-right {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.36), transparent 65%);
+}
+
+/* ---- Double-Page Open Book: Seamless Center Spine, Only 1 Half Turns ---- */
 .double-book-frame {
   position: relative;
   width: 100vw;
@@ -361,25 +377,6 @@ select {
 .double-leaf.leaf-right .leaf-front img,
 .double-leaf.leaf-left .leaf-back img {
   object-position: left center;
-}
-
-.book-center-gutter {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 36px;
-  transform: translateX(-50%);
-  z-index: 12;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.22) 38%,
-    rgba(0, 0, 0, 0.52) 50%,
-    rgba(0, 0, 0, 0.22) 62%,
-    transparent 100%
-  );
 }
 
 .double-leaf {
