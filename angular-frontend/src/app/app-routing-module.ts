@@ -3,7 +3,13 @@ import { SettingsComponent } from './pages/settings/settings.component';
 import { AboutComponent } from './pages/settings/about.component';
 import { TrendingComponent } from './pages/trending/trending.component';
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import {
+  RouterModule,
+  Routes,
+  provideRouter,
+  withInMemoryScrolling,
+  withViewTransitions,
+} from '@angular/router';
 
 import { HomeComponent } from './home/home.component';
 import { MangaDetailComponent } from './pages/manga-detail/manga-detail.component';
@@ -58,7 +64,14 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, { scrollPositionRestoration: 'enabled' })],
+  imports: [RouterModule],
   exports: [RouterModule],
+  providers: [
+    provideRouter(
+      routes,
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+      withViewTransitions(),
+    ),
+  ],
 })
 export class AppRoutingModule {}

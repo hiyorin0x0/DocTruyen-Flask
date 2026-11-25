@@ -32,68 +32,6 @@
       >
     </a>
 
-    <!-- Desktop Top Navigation with Sliding Active Pill -->
-    <nav class="raiku-topnav hidden xl:flex items-center relative ml-2 shrink-0" #topNav>
-      <span
-        class="raiku-nav-pill"
-        [style.transform]="'translateX(' + navIndicatorLeft + 'px)'"
-        [style.width.px]="navIndicatorWidth"
-        [class.is-visible]="navIndicatorWidth > 0"
-      ></span>
-      <a
-        #navItem
-        routerLink="/"
-        (click)="moveIndicatorTo(0)"
-        class="raiku-nav-link"
-        [class.is-active]="activeNavIndex === 0 && !ai.isOpen()"
-      >
-        {{ 'Trang chủ' | translate }}
-      </a>
-      <a
-        #navItem
-        routerLink="/genre"
-        (click)="moveIndicatorTo(1)"
-        class="raiku-nav-link"
-        [class.is-active]="activeNavIndex === 1 && !ai.isOpen()"
-      >
-        {{ 'Thể loại' | translate }}
-      </a>
-      <a
-        #navItem
-        routerLink="/trending"
-        (click)="moveIndicatorTo(2)"
-        class="raiku-nav-link"
-        [class.is-active]="activeNavIndex === 2 && !ai.isOpen()"
-      >
-        {{ 'Truyện hot' | translate }}
-      </a>
-      <a
-        #navItem
-        routerLink="/follow"
-        (click)="moveIndicatorTo(3)"
-        class="raiku-nav-link"
-        [class.is-active]="activeNavIndex === 3 && !ai.isOpen()"
-      >
-        {{ 'Thư viện' | translate }}
-      </a>
-      <button
-        #navItem
-        type="button"
-        (click)="openAiRecommender()"
-        class="raiku-nav-link inline-flex items-center gap-1.5"
-        [class.is-active]="ai.isOpen()"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"
-          />
-        </svg>
-        <span>Gợi ý AI</span>
-      </button>
-    </nav>
-
     <!-- Spacer -->
     <div class="flex-1"></div>
 
@@ -139,10 +77,10 @@
           </div>
         </form>
 
-        <!-- Live Search Results Dropdown (Desktop) -->
+        <!-- Live Search Results Dropdown (Desktop - iOS Liquid Glass Spring) -->
         <div
           *ngIf="isSearchFocused && searchResults.length > 0"
-          class="absolute top-[46px] right-0 w-[320px] bg-dark-card border border-white/10 rounded-2xl shadow-2xl p-2 z-50 max-h-[400px] overflow-y-auto"
+          class="ios-popover ios-search-popover absolute top-[46px] right-0 w-[330px] rounded-2xl p-2 z-50 max-h-[400px] overflow-y-auto"
         >
           <div class="px-3 py-1.5 text-xs text-gray-400 font-medium">
             {{ 'Gợi ý tìm kiếm' | translate }}
@@ -176,6 +114,24 @@
             stroke-linecap="round"
             stroke-linejoin="round"
             d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+          ></path>
+        </svg>
+      </button>
+
+      <!-- Native AI Recommender Icon Button (matches Raiku header icons) -->
+      <button
+        type="button"
+        (click)="openAiRecommender()"
+        class="p-2 text-gray-300 hover:text-sakura rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+        [class.text-sakura]="ai.isOpen()"
+        title="Gợi ý truyện bằng AI"
+        aria-label="Gợi ý truyện bằng AI"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"
           ></path>
         </svg>
       </button>
@@ -234,10 +190,10 @@
           ></span>
         </button>
 
-        <!-- Notification Dropdown -->
+        <!-- Notification Dropdown (iOS Liquid Glass Spring Popover) -->
         <div
           *ngIf="showNotifications"
-          class="absolute top-[48px] right-0 w-[300px] sm:w-[340px] bg-dark-card border border-white/10 rounded-2xl shadow-2xl p-4 z-50"
+          class="ios-popover ios-notify-popover absolute top-[48px] right-0 w-[300px] sm:w-[340px] rounded-2xl p-4 z-50"
         >
           <div class="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -332,8 +288,8 @@
         </svg>
       </button>
 
-      <!-- Full-width Search Input Pill -->
-      <form (submit)="$event.preventDefault(); submitSearch()" class="flex-1 min-w-0">
+      <!-- Full-width Search Input Pill (iOS Spring Expand) -->
+      <form (submit)="$event.preventDefault(); submitSearch()" class="flex-1 min-w-0 ios-mobile-search">
         <div
           class="flex items-center bg-[#242731] rounded-full border border-white/10 focus-within:border-sakura h-[38px] px-3.5 transition-all w-full"
         >
@@ -393,7 +349,7 @@
     <!-- Mobile Search Suggestions Overlay -->
     <div
       *ngIf="searchResults.length > 0"
-      class="fixed top-[58px] inset-x-0 h-[calc(100dvh-58px)] bg-dark-page/95 backdrop-blur-md p-4 overflow-y-auto z-50"
+      class="ios-search-overlay fixed top-[58px] inset-x-0 h-[calc(100dvh-58px)] bg-dark-page/90 backdrop-blur-xl p-4 overflow-y-auto z-50"
     >
       <div class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3">
         {{ 'Kết quả gợi ý' | translate }}

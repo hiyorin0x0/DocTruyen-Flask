@@ -13,7 +13,13 @@
     [style.background-image]="'url(' + manga.cover_image_url + ')'"
   ></div>
   <section class="detail-heading">
-    <img appImageFallback class="detail-poster" [src]="manga.cover_image_url" [alt]="manga.title" />
+    <img
+      appImageFallback
+      class="detail-poster"
+      style="view-transition-name: manga-hero-cover"
+      [src]="manga.cover_image_url"
+      [alt]="manga.title"
+    />
     <div class="detail-info">
       <h1>{{ manga.title }}</h1>
       <p>{{ manga.author || 'Đang cập nhật tác giả' | translate }}</p>
