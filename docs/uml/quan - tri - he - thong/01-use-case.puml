@@ -1,0 +1,88 @@
+
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Admin
+actor "Nguoi dung" as User
+
+rectangle "HE THONG QUAN TRI DOC TRUYEN" {
+
+    package "QUAN LY TRUYEN" {
+        usecase "Xem danh sach truyen" as UC1
+        usecase "Them truyen" as UC2
+        usecase "Sua thong tin truyen" as UC3
+        usecase "Xoa truyen" as UC4
+        usecase "Xac nhan truoc khi xoa" as UC5
+    }
+
+    package "QUAN LY CHUONG" {
+        usecase "Xem danh sach chuong" as UC6
+        usecase "Them chuong" as UC7
+        usecase "Sua noi dung chuong" as UC8
+        usecase "Xoa chuong" as UC9
+    }
+
+    package "QUAN LY THE LOAI" {
+        usecase "Xem danh sach the loai" as UC10
+        usecase "Them the loai" as UC11
+        usecase "Sua ten the loai" as UC12
+        usecase "Xoa the loai" as UC13
+        usecase "Phan loai truyen" as UC14
+    }
+
+    package "QUAN LY TAI KHOAN" {
+        usecase "Xem danh sach tai khoan" as UC15
+        usecase "Xem thong tin tai khoan" as UC16
+        usecase "Khoa tai khoan" as UC17
+        usecase "Mo khoa tai khoan" as UC18
+        usecase "Dang nhap" as UC19
+        usecase "Kiem tra trang thai tai khoan" as UC20
+    }
+
+    package "QUAN LY BINH LUAN" {
+        usecase "Xem danh sach binh luan" as UC21
+        usecase "Xem noi dung binh luan" as UC22
+        usecase "An binh luan khong phu hop" as UC23
+        usecase "Hien thi binh luan cho nguoi dung" as UC24
+    }
+}
+
+' Quan ly truyen
+Admin --> UC1
+Admin --> UC2
+Admin --> UC3
+Admin --> UC4
+UC4 ..> UC5 : <<include>>
+
+' Quan ly chuong
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+
+' Quan ly the loai
+Admin --> UC10
+Admin --> UC11
+Admin --> UC12
+Admin --> UC13
+Admin --> UC14
+
+' Quan ly tai khoan
+Admin --> UC15
+Admin --> UC16
+Admin --> UC17
+Admin --> UC18
+
+User --> UC19
+UC19 ..> UC20 : <<include>>
+
+' Quan ly binh luan
+Admin --> UC21
+Admin --> UC22
+Admin --> UC23
+
+User --> UC24
+
+@enduml

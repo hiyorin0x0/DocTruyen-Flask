@@ -1,0 +1,31 @@
+@startuml
+skinparam shadowing false
+title Use Case • Thư viện cá nhân và tương tác
+!pragma layout smetana
+left to right direction
+actor "Độc giả" as R
+actor "Thành viên đăng nhập" as M
+M --|> R
+rectangle "Thư viện cá nhân và tương tác" {
+usecase "Theo dõi / bỏ theo dõi" as U1
+usecase "Xem danh sách yêu thích" as U2
+usecase "Xem / xóa lịch sử, đọc tiếp" as U3
+usecase "Xem bình luận và điểm truyện" as U4
+usecase "Đồng bộ thư viện cá nhân" as U5
+usecase "Gửi / trả lời / thích bình luận" as U6
+usecase "Sửa / xóa bình luận của mình" as U7
+usecase "Chấm điểm / đổi số sao" as U8
+}
+R --> U1
+R --> U2
+R --> U3
+R --> U4
+M --> U5
+M --> U6
+M --> U7
+M --> U8
+note bottom of U2
+Danh sách yêu thích dùng dữ liệu theo dõi.
+Khách chỉ lưu thư viện trên thiết bị.
+end note
+@enduml

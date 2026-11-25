@@ -1,0 +1,34 @@
+@startuml 06-sd-duyet-the-loai
+title SD-05 Duyệt thể loại & mục nổi bật
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 220
+actor "Độc giả" as DG
+participant "Giao diện (Web)" as UI
+participant "StoryController" as SC
+participant "StoryService" as SS
+participant "Repository / CSDL" as SR
+DG -> UI : Mở menu thể loại
+UI -> SC : getGenres()
+SC -> SS : getActiveGenres()
+SS -> SR : findActiveGenres()
+SR --> UI : danh sách thể loại
+UI --> DG : Hiển thị menu thể loại
+DG -> UI : Chọn một thể loại
+UI -> SC : getByGenre(genreId, page)
+SC -> SS : findByGenre(genreId, page)
+SS -> SR : findByGenre(genreId, 20/trang)
+SR --> UI : danh sách truyện + tổng số
+alt thể loại có truyện
+  UI --> DG : Lưới truyện + phân trang
+else thể loại chưa có truyện
+  UI --> DG : Chưa có truyện trong thể loại này
+end
+DG -> UI : Chọn tab Mới cập nhật / Xem nhiều / Hoàn thành
+UI -> SC : getFeatured(tab, page)
+SC -> SS : getFeatured(tab, page)
+SS -> SR : findSorted(tab, page)
+SR --> UI : danh sách theo tab
+UI --> DG : Hiển thị danh sách theo tab
+@enduml

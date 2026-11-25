@@ -1,0 +1,38 @@
+@startuml
+skinparam shadowing false
+title Bình luận và tương tác
+actor "Độc giả" as U
+participant "CommentsComponent" as A
+participant "Flask API" as F
+database "Cơ sở dữ liệu" as D
+U -> A : Mở bình luận của truyện
+A -> F : GET /api/manga/{id}/comments?page=1
+F -> D : Đọc bình luận, lượt thích và trạng thái kiểm duyệt
+F --> A : Trang bình luận mới nhất
+alt Khách
+A --> U : Hiện nội dung và lời nhắc đăng nhập
+else Thành viên
+U -> A : Nhập nội dung / chọn trả lời
+A -> F : POST comments với JWT, body, parent_id (nếu có)
+alt 1–2000 ký tự sau trim; bình luận cha cùng truyện
+F -> D : Tạo bình luận
+F --> A : 201 và id
+A -> F : Tải lại danh sách
+else Nội dung hoặc bình luận cha không hợp lệ
+F --> A : 400; hiển thị lỗi, giữ nội dung nhập
+end
+opt Sửa hoặc xóa bình luận
+A -> F : PUT hoặc DELETE /api/comments/{cid}
+alt Đúng tác giả
+F -> D : Sửa nội dung hoặc thay bằng thông báo đã xóa
+else Khác tác giả
+F --> A : 403
+end
+end
+opt Thích / bỏ thích
+A -> F : PUT /api/comments/{cid}/like với liked
+F -> D : Thêm / bỏ lượt thích theo tài khoản
+F --> A : 204; tải lại trang bình luận
+end
+end
+@enduml

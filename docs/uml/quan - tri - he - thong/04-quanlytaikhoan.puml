@@ -1,0 +1,58 @@
+
+@startuml
+title SEQUENCE DIAGRAM - QUAN LY TAI KHOAN
+
+actor Admin
+actor "Nguoi dung" as User
+participant "Giao dien" as UI
+participant "He thong xu ly" as System
+database "Co so du lieu" as DB
+
+Admin -> UI: Mo chuc nang quan ly tai khoan
+UI -> System: Yeu cau danh sach tai khoan
+System -> DB: Lay danh sach tai khoan
+DB --> System: Tra ve danh sach
+System --> UI: Hien thi danh sach
+UI --> Admin: Xem danh sach tai khoan
+
+Admin -> UI: Chon tai khoan
+UI -> System: Yeu cau thong tin tai khoan
+System -> DB: Lay thong tin tai khoan
+DB --> System: Tra ve thong tin
+System --> UI: Hien thi thong tin
+UI --> Admin: Xem thong tin co ban
+
+alt Khoa tai khoan
+    Admin -> UI: Chon khoa tai khoan
+    UI -> System: Gui yeu cau khoa
+    System -> DB: Cap nhat trang thai bi khoa
+    DB --> System: Cap nhat thanh cong
+    System --> UI: Thong bao khoa thanh cong
+    UI --> Admin: Hien thi ket qua
+
+else Mo khoa tai khoan
+    Admin -> UI: Chon mo khoa tai khoan
+    UI -> System: Gui yeu cau mo khoa
+    System -> DB: Cap nhat trang thai hoat dong
+    DB --> System: Cap nhat thanh cong
+    System --> UI: Thong bao mo khoa thanh cong
+    UI --> Admin: Hien thi ket qua
+end
+
+User -> UI: Nhap ten dang nhap va mat khau
+UI -> System: Gui thong tin dang nhap
+System -> DB: Kiem tra tai khoan
+DB --> System: Tra ve thong tin va trang thai
+
+alt Tai khoan dang hoat dong va mat khau dung
+    System --> UI: Cho phep dang nhap
+    UI --> User: Dang nhap thanh cong
+else Tai khoan bi khoa
+    System --> UI: Tu choi dang nhap
+    UI --> User: Tai khoan da bi khoa
+else Thong tin dang nhap khong dung
+    System --> UI: Thong bao loi dang nhap
+    UI --> User: Dang nhap that bai
+end
+
+@enduml

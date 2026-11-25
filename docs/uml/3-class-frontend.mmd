@@ -1,0 +1,113 @@
+classDiagram
+  direction TB
+  class MangaDetailComponent {
+    -MangaItem manga
+    -boolean loading
+    -String error
+    -String chapterSearch
+    -Set selectedChapters
+    +isFollowed() boolean
+    +filteredChapters() ChapterItem[]
+    +lastRead() HistoryItem
+    +readFirstChapter()
+    +goToChapter(chapterId)
+    +toggleFollow()
+    +downloadSelected()
+    +cancelDownload()
+  }
+  class ReaderComponent {
+    +MangaItem manga
+    +ChapterDetail chapter
+    +int page
+    +boolean loading
+    +String error
+    +boolean showTools
+    +boolean autoScroll
+    +prevChapter() ChapterItem
+    +nextChapter() ChapterItem
+    +movePage(delta)
+    +setPage(index)
+    +goToChapter(chapterId)
+    +saveProgress()
+    +modeChanged(mode)
+    +toggleAutoScroll()
+    +fullscreen()
+    +retryImage(img, index)
+    +onKey(event)
+    +touchStart(event)
+    +touchEnd(event)
+  }
+  class MangaService {
+    +followed signal
+    +history signal
+    +getManga(id) Observable
+    +getChapter(mangaId, id) Observable
+    +isFollowed(id) boolean
+    +toggleFollow(id)
+    +saveHistory(item)
+    +lastRead(id) HistoryItem
+    +recordRead(mangaId, chapterId)
+  }
+  class SettingsService {
+    +value signal
+    +update(partial)
+    +save()
+    +reset()
+  }
+  class OfflineService {
+    +manga(id)
+    +chapter(mangaId, id)
+    +download(manga, chapter)
+    +cancel()
+    +busy() boolean
+    +progress() String
+  }
+  class AuthService {
+    +headers HttpHeaders
+  }
+  class ReaderPreferences {
+    +String mode
+    +String direction
+    +int width
+    +int zoom
+    +int brightness
+    +boolean autoNext
+  }
+  class MangaItem {
+    +String id
+    +String title
+    +String author
+    +String cover_image_url
+    +String genres
+    +String status
+    +String description
+  }
+  class ChapterItem {
+    +String id
+    +String title
+    +float chapter_number
+    +String created_at
+  }
+  class ChapterDetail {
+    +String id
+    +String manga_id
+    +ChapterImage[] images
+  }
+  class HistoryItem {
+    +String mangaId
+    +String chapterId
+    +String chapterTitle
+    +int page
+    +String readAt
+  }
+  MangaDetailComponent --> MangaService : dùng
+  MangaDetailComponent --> OfflineService : tải chương
+  ReaderComponent --> MangaService : dùng
+  ReaderComponent --> SettingsService : đọc cài đặt
+  ReaderComponent --> OfflineService : đọc offline
+  MangaService --> OfflineService : dự phòng khi mất mạng
+  MangaService --> AuthService : gắn token
+  SettingsService --> ReaderPreferences : giữ
+  MangaItem "1" o-- "0..*" ChapterItem : chapters
+  ReaderComponent ..> ChapterDetail : hiển thị
+  MangaService ..> HistoryItem : lưu

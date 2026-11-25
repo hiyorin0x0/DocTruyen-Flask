@@ -1,0 +1,41 @@
+sequenceDiagram
+  actor U as Độc giả
+  participant R as ReaderComponent
+  participant S as MangaService
+  participant A as Flask API
+  participant DB as SQLite
+  U->>R: Mở /comic/:id/chap-:chapId
+  R->>R: Lưu tiến độ chương cũ, loading = true
+  par Tải truyện
+    R->>S: getManga(id)
+    S->>A: GET /api/manga/{id}
+  and Tải chương
+    R->>S: getChapter(id, chapId)
+    S->>A: GET /api/manga/{id}/chapters/{chapId}
+  end
+  A->>DB: Kiểm tra xuất bản, lấy ChapterImage theo page_number
+  alt Lỗi (404, mất mạng, chương chưa xuất bản)
+    A-->>S: Lỗi
+    S->>S: Thử bản offline, nếu thất bại thì báo lỗi
+    S-->>R: Lỗi
+    R-->>U: Hiện lỗi, link Thư viện offline và Quay lại truyện
+  else Thành công
+    A-->>S: Truyện (chapters) và chương (images)
+    S-->>R: Dữ liệu truyện và chương
+    R->>R: Sắp xếp chương tăng dần, xác định prev và next
+    R->>S: lastRead(mangaId)
+    S-->>R: HistoryItem hoặc rỗng
+    R->>R: page = trang đã đọc nếu cùng chương, ngược lại 0
+    R->>S: recordRead(mangaId, chapterId)
+    S->>A: POST /api/reads/{mangaId}/{chapterId}
+    A->>DB: Ghi ReadEvent (chống đếm lặp theo ngày)
+    A-->>S: 204 (lỗi được bỏ qua)
+    R->>S: saveHistory(item)
+    S->>S: Cập nhật lịch sử, lưu cục bộ, xếp hàng đồng bộ
+    R-->>U: Hiển thị trang theo chế độ đọc đã chọn
+  end
+  loop Khi cuộn, lật trang, phím mũi tên hoặc vuốt
+    U->>R: Thao tác
+    R->>R: Cập nhật page
+    R->>S: saveHistory (có trì hoãn)
+  end

@@ -1,0 +1,44 @@
+
+@startuml
+title SEQUENCE DIAGRAM - QUAN LY BINH LUAN
+
+actor Admin
+actor "Nguoi dung" as User
+participant "Giao dien" as UI
+participant "He thong xu ly" as System
+database "Co so du lieu" as DB
+
+Admin -> UI: Mo chuc nang quan ly binh luan
+UI -> System: Yeu cau danh sach binh luan
+System -> DB: Lay danh sach binh luan
+DB --> System: Tra ve danh sach
+System --> UI: Hien thi danh sach
+UI --> Admin: Xem danh sach binh luan
+
+Admin -> UI: Chon mot binh luan
+UI -> System: Yeu cau noi dung binh luan
+System -> DB: Lay noi dung binh luan
+DB --> System: Tra ve noi dung
+System --> UI: Hien thi noi dung
+UI --> Admin: Xem noi dung binh luan
+
+Admin -> UI: Chon an binh luan khong phu hop
+UI -> System: Gui yeu cau an binh luan
+System -> DB: Cap nhat trang thai binh luan thanh An
+DB --> System: Cap nhat thanh cong
+System --> UI: Thong bao an thanh cong
+UI --> Admin: Hien thi ket qua
+
+User -> UI: Xem danh sach binh luan
+UI -> System: Yeu cau binh luan duoc hien thi
+System -> DB: Lay binh luan co trang thai hien
+DB --> System: Tra ve danh sach binh luan
+System --> UI: Gui danh sach binh luan
+UI --> User: Hien thi binh luan
+
+note over System,DB
+Binh luan da an khong duoc
+tra ve cho nguoi dung.
+end note
+
+@enduml

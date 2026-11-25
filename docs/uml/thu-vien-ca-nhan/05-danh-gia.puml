@@ -1,0 +1,25 @@
+@startuml
+skinparam shadowing false
+title Đánh giá truyện
+actor "Độc giả" as U
+participant "CommentsComponent" as A
+participant "Flask API" as F
+database "MangaRating" as D
+U -> A : Xem đánh giá truyện
+A -> F : GET /api/manga/{id}/rating
+F -> D : Tính trung bình, đếm người chấm
+F --> A : average, count, mine
+alt Khách
+A --> U : Hiện điểm; khóa nút chấm sao
+else Thành viên chọn sao
+A -> F : PUT /api/manga/{id}/rating với JWT và score
+alt Điểm nguyên 1–5
+F -> D : Thêm mới hoặc cập nhật theo cặp (truyện, tài khoản)
+F -> D : Tính lại trung bình và số người đánh giá
+F --> A : average, count, mine mới
+A --> U : Cập nhật số sao đã chọn và điểm chung
+else Điểm không hợp lệ
+F --> A : 400; báo lỗi, giữ kết quả trước đó
+end
+end
+@enduml
