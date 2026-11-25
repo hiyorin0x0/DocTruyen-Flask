@@ -1259,31 +1259,102 @@ a:active {
   border-color: rgba(17, 24, 39, 0.14) !important;
 }
 
-/* Admin CMS in Light Mode */
-[data-theme='light'] .admin-page,
-[data-theme='light'] .admin-shell {
+/* Admin CMS (.cms) Complete Light Mode Support */
+[data-theme='light'] .cms,
+[data-theme='light'] .cms h1,
+[data-theme='light'] .cms h2,
+[data-theme='light'] .cms strong,
+[data-theme='light'] .cms td {
   color: #111827 !important;
 }
 
-[data-theme='light'] .admin-card,
-[data-theme='light'] .admin-panel,
-[data-theme='light'] .admin-sidebar,
-[data-theme='light'] .editor-modal {
+[data-theme='light'] .cms .stats article,
+[data-theme='light'] .cms .panel,
+[data-theme='light'] .confirm.panel {
   background: #ffffff !important;
-  border-color: rgba(17, 24, 39, 0.12) !important;
+  border: 1px solid rgba(17, 24, 39, 0.1) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   color: #111827 !important;
 }
 
-[data-theme='light'] .admin-page input,
-[data-theme='light'] .admin-page textarea,
-[data-theme='light'] .admin-page select {
-  background: #f8f9fc !important;
-  color: #111827 !important;
-  border-color: rgba(17, 24, 39, 0.18) !important;
-}
-
-[data-theme='light'] .admin-page p,
-[data-theme='light'] .admin-page small,
-[data-theme='light'] .admin-page label {
+[data-theme='light'] .cms .stats span,
+[data-theme='light'] .cms .welcome ol,
+[data-theme='light'] .cms label,
+[data-theme='light'] .confirm p {
   color: #374151 !important;
+}
+
+[data-theme='light'] .cms .cms-heading p,
+[data-theme='light'] .cms .hint,
+[data-theme='light'] .cms .empty,
+[data-theme='light'] .cms small,
+[data-theme='light'] .cms th,
+[data-theme='light'] .cms .filters span {
+  color: #6b7280 !important;
+}
+
+[data-theme='light'] .cms button,
+[data-theme='light'] .cms .upload,
+[data-theme='light'] .confirm button {
+  background: #ffffff !important;
+  border: 1px solid rgba(17, 24, 39, 0.14) !important;
+  color: #111827 !important;
+}
+
+[data-theme='light'] .cms button:hover,
+[data-theme='light'] .cms .selected {
+  background: rgba(214, 60, 130, 0.1) !important;
+  border-color: rgba(214, 60, 130, 0.5) !important;
+  color: #d63c82 !important;
+}
+
+[data-theme='light'] .cms .active,
+[data-theme='light'] .cms .primary,
+[data-theme='light'] .confirm .primary {
+  background: #d63c82 !important;
+  border-color: #d63c82 !important;
+  color: #ffffff !important;
+}
+
+[data-theme='light'] .cms input:not([type='file']),
+[data-theme='light'] .cms select,
+[data-theme='light'] .cms textarea {
+  background: #f8f9fc !important;
+  border: 1px solid rgba(17, 24, 39, 0.18) !important;
+  color: #111827 !important;
+}
+
+[data-theme='light'] .cms .page-grid article {
+  border-color: rgba(17, 24, 39, 0.12) !important;
+  background: #ffffff !important;
+}
+
+[data-theme='light'] .cms .page-grid img {
+  background: #eef0f5 !important;
+}
+
+[data-theme='light'] .cms th,
+[data-theme='light'] .cms td {
+  border-bottom-color: rgba(17, 24, 39, 0.08) !important;
+}
+
+[data-theme='light'] .cms .notice {
+  background: rgba(214, 60, 130, 0.08) !important;
+  border-color: rgba(214, 60, 130, 0.25) !important;
+  color: #9d174d !important;
+}
+
+[data-theme='light'] .cms .notice.error,
+[data-theme='light'] .cms .danger {
+  color: #dc2626 !important;
+}
+
+[data-theme='light'] .cms .badge {
+  background: rgba(214, 60, 130, 0.12) !important;
+  color: #be185d !important;
+}
+
+[data-theme='light'] .cms a,
+[data-theme='light'] .cms .eyebrow {
+  color: #d63c82 !important;
 }
