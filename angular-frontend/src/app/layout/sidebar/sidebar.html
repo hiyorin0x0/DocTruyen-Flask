@@ -77,6 +77,28 @@
       <span class="font-medium text-sm">{{ 'Truyện hot' | translate }}</span>
     </a>
 
+    <!-- Gợi ý truyện bằng AI -->
+    <button
+      type="button"
+      (click)="openAi()"
+      class="w-full flex items-center px-4 py-3 text-gray-300 hover:bg-white/5 hover:text-sakura rounded-xl cursor-pointer transition-all"
+    >
+      <svg
+        class="w-5 h-5 mr-4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"
+        ></path>
+      </svg>
+      <span class="font-medium text-sm">Gợi ý truyện AI</span>
+    </button>
+
     <div class="h-px bg-white/10 my-4 mx-3"></div>
 
     <!-- Lịch sử -->

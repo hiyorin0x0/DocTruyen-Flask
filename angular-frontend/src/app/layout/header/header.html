@@ -32,6 +32,68 @@
       >
     </a>
 
+    <!-- Desktop Top Navigation with Sliding Active Pill -->
+    <nav class="raiku-topnav hidden md:flex items-center relative ml-2" #topNav>
+      <span
+        class="raiku-nav-pill"
+        [style.transform]="'translateX(' + navIndicatorLeft + 'px)'"
+        [style.width.px]="navIndicatorWidth"
+        [class.is-visible]="navIndicatorWidth > 0"
+      ></span>
+      <a
+        #navItem
+        routerLink="/"
+        (click)="moveIndicatorTo(0)"
+        class="raiku-nav-link"
+        [class.is-active]="activeNavIndex === 0 && !ai.isOpen()"
+      >
+        {{ 'Trang chủ' | translate }}
+      </a>
+      <a
+        #navItem
+        routerLink="/genre"
+        (click)="moveIndicatorTo(1)"
+        class="raiku-nav-link"
+        [class.is-active]="activeNavIndex === 1 && !ai.isOpen()"
+      >
+        {{ 'Thể loại' | translate }}
+      </a>
+      <a
+        #navItem
+        routerLink="/trending"
+        (click)="moveIndicatorTo(2)"
+        class="raiku-nav-link"
+        [class.is-active]="activeNavIndex === 2 && !ai.isOpen()"
+      >
+        {{ 'Truyện hot' | translate }}
+      </a>
+      <a
+        #navItem
+        routerLink="/follow"
+        (click)="moveIndicatorTo(3)"
+        class="raiku-nav-link"
+        [class.is-active]="activeNavIndex === 3 && !ai.isOpen()"
+      >
+        {{ 'Thư viện' | translate }}
+      </a>
+      <button
+        #navItem
+        type="button"
+        (click)="openAiRecommender()"
+        class="raiku-nav-link inline-flex items-center gap-1.5"
+        [class.is-active]="ai.isOpen()"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"
+          />
+        </svg>
+        <span>Gợi ý AI</span>
+      </button>
+    </nav>
+
     <!-- Spacer -->
     <div class="flex-1"></div>
 

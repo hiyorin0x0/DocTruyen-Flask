@@ -22,6 +22,10 @@
   class="mobile-tabs"
   [attr.aria-label]="'Điều hướng chính' | translate"
 >
+  <span
+    class="mobile-tab-slider"
+    [style.transform]="'translateX(' + mobileTabIndex() * 100 + '%)'"
+  ></span>
   <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
     ><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H4V10m5 10v-7h6v7" /></svg
     ><span>{{ 'Trang chủ' | translate }}</span></a
