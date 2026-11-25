@@ -405,12 +405,11 @@ app-header input:focus-visible {
 
 
 /* ==========================================================================
-   Raiku / DocTruyen Native Motion, iOS Liquid Glass Popovers & View Transitions
+   Raiku / DocTruyen Native Motion, Blurred Glass Popovers & View Transitions
    ========================================================================== */
 
-/* Keep fixed chrome pinned across View Transitions + allow child popovers to blur page behind header */
+/* Header background on ::before (no view-transition-name or backdrop-filter on parent header so child popovers truly blur page behind) */
 .raiku-header-shell {
-  view-transition-name: raiku-header;
   isolation: auto;
 }
 
@@ -555,39 +554,34 @@ app-header input:focus-visible {
   overflow: visible;
 }
 
-/* iOS 26/27 Liquid Glass Spring Popovers (Search & Notifications) */
-@keyframes iosPopoverSpring {
+/* Frosted Glass Spring Popovers (Search & Notifications) */
+@keyframes popoverSpring {
   0% {
     opacity: 0;
-    transform: translateY(-10px) scale(0.86);
-    filter: blur(8px);
+    transform: translateY(-10px) scale(0.88);
   }
   65% {
     opacity: 1;
     transform: translateY(2px) scale(1.015);
-    filter: blur(0px);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
-    filter: blur(0px);
   }
 }
 
-@keyframes iosMobileSearchExpand {
+@keyframes mobileSearchExpand {
   0% {
     opacity: 0;
-    transform: translateX(28px) scaleX(0.86);
-    filter: blur(6px);
+    transform: translateX(24px) scaleX(0.88);
   }
   100% {
     opacity: 1;
     transform: translateX(0) scaleX(1);
-    filter: blur(0px);
   }
 }
 
-@keyframes iosOverlayFade {
+@keyframes overlayFade {
   from {
     opacity: 0;
     transform: translateY(-8px);
@@ -598,32 +592,32 @@ app-header input:focus-visible {
   }
 }
 
-.ios-popover {
-  background: rgba(20, 22, 29, 0.68);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
+.raiku-popover {
+  background: rgba(20, 22, 29, 0.65);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
     0 24px 56px rgba(0, 0, 0, 0.58),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  animation: iosPopoverSpring 0.38s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+  animation: popoverSpring 0.36s cubic-bezier(0.22, 1.18, 0.36, 1) both;
 }
 
-.ios-search-popover {
+.search-popover {
   transform-origin: top center;
 }
 
-.ios-notify-popover {
+.notify-popover {
   transform-origin: top right;
 }
 
-.ios-mobile-search {
+.mobile-search-bar {
   transform-origin: right center;
-  animation: iosMobileSearchExpand 0.34s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+  animation: mobileSearchExpand 0.32s cubic-bezier(0.22, 1.15, 0.36, 1) both;
 }
 
-.ios-search-overlay {
-  animation: iosOverlayFade 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+.search-overlay {
+  animation: overlayFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes raikuFadeSlideUp {
@@ -729,9 +723,9 @@ a:active {
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-group(manga-hero-cover),
-  .ios-popover,
-  .ios-mobile-search,
-  .ios-search-overlay,
+  .raiku-popover,
+  .mobile-search-bar,
+  .search-overlay,
   .manga-card,
   .manga-card:hover .manga-cover::after,
   .mobile-tab-slider {

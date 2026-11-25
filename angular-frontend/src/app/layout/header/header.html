@@ -77,10 +77,10 @@
           </div>
         </form>
 
-        <!-- Live Search Results Dropdown (Desktop - iOS Liquid Glass Spring) -->
+        <!-- Live Search Results Dropdown (Desktop) -->
         <div
           *ngIf="isSearchFocused && searchResults.length > 0"
-          class="ios-popover ios-search-popover absolute top-[46px] right-0 w-[330px] rounded-2xl p-2 z-50 max-h-[400px] overflow-y-auto"
+          class="raiku-popover search-popover absolute top-[46px] right-0 w-[330px] rounded-2xl p-2 z-50 max-h-[400px] overflow-y-auto"
         >
           <div class="px-3 py-1.5 text-xs text-gray-400 font-medium">
             {{ 'Gợi ý tìm kiếm' | translate }}
@@ -198,10 +198,10 @@
           ></span>
         </button>
 
-        <!-- Notification Dropdown (iOS Liquid Glass Spring Popover) -->
+        <!-- Notification Dropdown -->
         <div
           *ngIf="showNotifications"
-          class="ios-popover ios-notify-popover absolute top-[48px] right-0 w-[300px] sm:w-[340px] rounded-2xl p-4 z-50"
+          class="raiku-popover notify-popover absolute top-[48px] right-0 w-[300px] sm:w-[340px] rounded-2xl p-4 z-50"
         >
           <div class="flex items-center justify-between pb-3 border-b border-white/10">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -296,8 +296,8 @@
         </svg>
       </button>
 
-      <!-- Full-width Search Input Pill (iOS Spring Expand) -->
-      <form (submit)="$event.preventDefault(); submitSearch()" class="flex-1 min-w-0 ios-mobile-search">
+      <!-- Full-width Search Input Pill -->
+      <form (submit)="$event.preventDefault(); submitSearch()" class="flex-1 min-w-0 mobile-search-bar">
         <div
           class="flex items-center bg-[#242731] rounded-full border border-white/10 focus-within:border-sakura h-[38px] px-3.5 transition-all w-full"
         >
@@ -357,7 +357,7 @@
     <!-- Mobile Search Suggestions Overlay -->
     <div
       *ngIf="searchResults.length > 0"
-      class="ios-search-overlay fixed top-[58px] inset-x-0 h-[calc(100dvh-58px)] bg-dark-page/90 backdrop-blur-xl p-4 overflow-y-auto z-50"
+      class="search-overlay fixed top-[58px] inset-x-0 h-[calc(100dvh-58px)] bg-dark-page/90 backdrop-blur-xl p-4 overflow-y-auto z-50"
     >
       <div class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3">
         {{ 'Kết quả gợi ý' | translate }}
