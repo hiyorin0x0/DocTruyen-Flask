@@ -13,6 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MangaService, MangaItem, ChapterDetail, ChapterItem } from '../../services/manga.service';
 import { SettingsService } from '../../services/settings.service';
 import { OfflineService } from '../../services/offline.service';
+import { ThemeService } from '../../services/theme.service';
 @Component({
   selector: 'app-reader',
   templateUrl: './reader.component.html',
@@ -37,6 +38,18 @@ export class ReaderComponent implements OnInit, OnDestroy {
   private scrollTimer?: ReturnType<typeof setInterval>;
   private touchX = 0;
   private touchY = 0;
+
+  // 3D Interactive Book Page-Flip State
+  flipDir: 'next' | 'prev' | null = null;
+  flipProgress = 0;
+  flipAnimating = false;
+  private isDragging = false;
+  private dragStartX = 0;
+  private dragStartY = 0;
+  private dragMoved = false;
+  private activePointerId: number | null = null;
+  private flipTimer?: ReturnType<typeof setTimeout>;
+
   constructor(
     private destroyRef: DestroyRef,
     private route: ActivatedRoute,
@@ -45,6 +58,7 @@ export class ReaderComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     public settings: SettingsService,
     public offline: OfflineService,
+    public theme: ThemeService,
   ) {}
   ngOnInit() {
     this.route.paramMap
@@ -168,6 +182,15 @@ export class ReaderComponent implements OnInit, OnDestroy {
     this.scheduleSave();
   }
   movePage(delta: number) {
+    const mode = this.settings.value().mode;
+    if (mode !== 'vertical' && delta !== 0 && !this.flipAnimating) {
+      this.triggerAnimatedFlip(delta > 0 ? 'next' : 'prev');
+      return;
+    }
+    this.commitPageDelta(delta);
+  }
+
+  private commitPageDelta(delta: number) {
     const step = this.settings.value().mode === 'double' ? 2 : 1;
     const next = this.page + delta * step;
     if (next >= this.pages.length) {
@@ -175,6 +198,208 @@ export class ReaderComponent implements OnInit, OnDestroy {
       return;
     }
     this.setPage(next);
+  }
+
+  get isPagedMode(): boolean {
+    return this.settings.value().mode !== 'vertical';
+  }
+
+  get isDoubleMode(): boolean {
+    return this.settings.value().mode === 'double';
+  }
+
+  get isRtl(): boolean {
+    return this.settings.value().direction === 'rtl';
+  }
+
+  private canTurn(dir: 'next' | 'prev'): boolean {
+    const step = this.isDoubleMode ? 2 : 1;
+    if (dir === 'prev') return this.page > 0;
+    if (this.page + step < this.pages.length) return true;
+    return !!(this.settings.value().autoNext && this.nextChapter);
+  }
+
+  private pageAt(idx: number) {
+    return idx >= 0 && idx < this.pages.length ? this.pages[idx] : null;
+  }
+
+  // ---- Single-page book helpers (fixed spine on left in LTR, right in RTL) ----
+  get singleUnderPage() {
+    if (this.flipDir === 'next') return this.pageAt(this.page + 1);
+    return this.pageAt(this.page);
+  }
+
+  get singleLeafPage() {
+    if (this.flipDir === 'next') return this.pageAt(this.page);
+    if (this.flipDir === 'prev') return this.pageAt(this.page - 1);
+    return null;
+  }
+
+  get singleLeafTransform(): string {
+    if (!this.flipDir) return 'rotateY(0deg)';
+    const sign = this.isRtl ? 1 : -1;
+    const angle =
+      this.flipDir === 'next' ? sign * 180 * this.flipProgress : sign * 180 * (1 - this.flipProgress);
+    return `rotateY(${angle}deg)`;
+  }
+
+  // ---- Double-page open-book helpers (center spine, only 1 half turns) ----
+  get doubleTurningSide(): 'left' | 'right' | null {
+    if (!this.flipDir) return null;
+    if (!this.isRtl) return this.flipDir === 'next' ? 'right' : 'left';
+    return this.flipDir === 'next' ? 'left' : 'right';
+  }
+
+  private spreadPair(baseIndex: number) {
+    const first = this.pageAt(baseIndex);
+    const second = this.pageAt(baseIndex + 1);
+    return this.isRtl ? { left: second, right: first } : { left: first, right: second };
+  }
+
+  get doubleLeftBase() {
+    const cur = this.spreadPair(this.page);
+    if (this.doubleTurningSide === 'left') {
+      const targetBase = this.page + (this.flipDir === 'next' ? 2 : -2);
+      return this.spreadPair(targetBase).left;
+    }
+    return cur.left;
+  }
+
+  get doubleRightBase() {
+    const cur = this.spreadPair(this.page);
+    if (this.doubleTurningSide === 'right') {
+      const targetBase = this.page + (this.flipDir === 'next' ? 2 : -2);
+      return this.spreadPair(targetBase).right;
+    }
+    return cur.right;
+  }
+
+  get doubleLeafFront() {
+    const cur = this.spreadPair(this.page);
+    if (this.doubleTurningSide === 'right') return cur.right;
+    if (this.doubleTurningSide === 'left') return cur.left;
+    return null;
+  }
+
+  get doubleLeafBack() {
+    if (!this.flipDir) return null;
+    const targetBase = this.page + (this.flipDir === 'next' ? 2 : -2);
+    const target = this.spreadPair(targetBase);
+    if (this.doubleTurningSide === 'right') return target.left;
+    if (this.doubleTurningSide === 'left') return target.right;
+    return null;
+  }
+
+  get doubleLeafTransform(): string {
+    const side = this.doubleTurningSide;
+    if (!side) return 'rotateY(0deg)';
+    const angle = side === 'right' ? -180 * this.flipProgress : 180 * this.flipProgress;
+    return `rotateY(${angle}deg)`;
+  }
+
+  get flipShadowOpacity(): number {
+    return Math.sin(this.flipProgress * Math.PI) * 0.52;
+  }
+
+  onBookPointerDown(e: PointerEvent) {
+    if (!this.isPagedMode || this.flipAnimating) return;
+    if ((e.target as HTMLElement)?.closest('button, a, select, input')) return;
+    this.isDragging = true;
+    this.dragMoved = false;
+    this.dragStartX = e.clientX;
+    this.dragStartY = e.clientY;
+    this.activePointerId = e.pointerId;
+    (e.currentTarget as HTMLElement)?.setPointerCapture?.(e.pointerId);
+  }
+
+  onBookPointerMove(e: PointerEvent) {
+    if (!this.isDragging || e.pointerId !== this.activePointerId) return;
+    const dx = e.clientX - this.dragStartX;
+    const dy = e.clientY - this.dragStartY;
+    if (!this.dragMoved && Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (!this.dragMoved && Math.abs(dy) > Math.abs(dx) * 1.4) {
+      this.isDragging = false;
+      return;
+    }
+    this.dragMoved = true;
+    const dir: 'next' | 'prev' = (dx < 0 ? 1 : -1) * (this.isRtl ? -1 : 1) > 0 ? 'next' : 'prev';
+    if (!this.canTurn(dir)) {
+      this.flipDir = null;
+      this.flipProgress = 0;
+      this.cdr.detectChanges();
+      return;
+    }
+    this.flipDir = dir;
+    this.flipAnimating = false;
+    const span = Math.max(220, window.innerWidth * (this.isDoubleMode ? 0.48 : 0.6));
+    this.flipProgress = Math.min(1, Math.max(0.01, Math.abs(dx) / span));
+    this.cdr.detectChanges();
+  }
+
+  onBookPointerUp(e: PointerEvent) {
+    if (!this.isDragging || e.pointerId !== this.activePointerId) return;
+    this.isDragging = false;
+    this.activePointerId = null;
+
+    if (!this.dragMoved) {
+      const ratio = e.clientX / Math.max(1, window.innerWidth);
+      if (ratio < 0.25) {
+        this.triggerAnimatedFlip(this.isRtl ? 'next' : 'prev');
+      } else if (ratio > 0.75) {
+        this.triggerAnimatedFlip(this.isRtl ? 'prev' : 'next');
+      } else {
+        this.showTools = !this.showTools;
+        if (!this.showTools) this.showSettings = false;
+        this.cdr.detectChanges();
+      }
+      return;
+    }
+
+    if (!this.flipDir) return;
+    const dir = this.flipDir;
+    const shouldCommit = this.flipProgress >= 0.22;
+    this.finishFlip(dir, shouldCommit);
+  }
+
+  onBookPointerCancel() {
+    if (!this.isDragging) return;
+    this.isDragging = false;
+    this.activePointerId = null;
+    if (this.flipDir) this.finishFlip(this.flipDir, false);
+  }
+
+  triggerAnimatedFlip(dir: 'next' | 'prev') {
+    if (!this.canTurn(dir) || this.flipAnimating) return;
+    const step = this.isDoubleMode ? 2 : 1;
+    if (dir === 'next' && this.page + step >= this.pages.length) {
+      this.commitPageDelta(1);
+      return;
+    }
+    this.flipDir = dir;
+    this.flipAnimating = false;
+    this.flipProgress = 0.01;
+    this.cdr.detectChanges();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (this.destroyRef.destroyed) return;
+        this.finishFlip(dir, true);
+      });
+    });
+  }
+
+  private finishFlip(dir: 'next' | 'prev', commit: boolean) {
+    clearTimeout(this.flipTimer);
+    this.flipAnimating = true;
+    this.flipProgress = commit ? 1 : 0;
+    this.cdr.detectChanges();
+    this.flipTimer = setTimeout(() => {
+      if (this.destroyRef.destroyed) return;
+      if (commit) this.commitPageDelta(dir === 'next' ? 1 : -1);
+      this.flipAnimating = false;
+      this.flipDir = null;
+      this.flipProgress = 0;
+      this.cdr.detectChanges();
+    }, 460);
   }
   scrollToPage() {
     document.getElementById('reader-page-' + this.page)?.scrollIntoView({ block: 'start' });
@@ -294,6 +519,7 @@ export class ReaderComponent implements OnInit, OnDestroy {
     });
   }
   ngOnDestroy() {
+    clearTimeout(this.flipTimer);
     this.saveProgress();
     this.stopAutoScroll();
     this.releaseImages();

@@ -21,6 +21,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { MangaService, MangaItem } from '../../services/manga.service';
 import { AuthService } from '../../services/auth.service';
 import { AiRecommenderService } from '../../shared/ai-recommender.component';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-header',
@@ -59,6 +60,7 @@ export class Header implements OnInit, AfterViewInit {
     private mangaService: MangaService,
     public authService: AuthService,
     public ai: AiRecommenderService,
+    public theme: ThemeService,
     private cdr: ChangeDetectorRef,
   ) {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
