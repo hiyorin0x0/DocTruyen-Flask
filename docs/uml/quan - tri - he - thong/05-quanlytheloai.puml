@@ -1,0 +1,46 @@
+@startuml
+title SEQUENCE DIAGRAM - QUAN LY THE lOAI
+
+actor Admin
+boundary "Giao dien quan tri" as UI
+control "Xu ly the loai" as XL
+database "Co so du lieu" as DB
+
+Admin -> UI: Mo quan ly the loai
+UI -> XL: Yeu cau danh sach the loai
+XL -> DB: Lay danh sach the loai
+DB --> XL: Tra ve danh sach
+XL --> UI: Hien thi danh sach
+UI --> Admin: Xem danh sach
+
+alt Them the loai
+    Admin -> UI: Nhap ten the loai
+    UI -> XL: Gui thong tin the loai
+    XL -> DB: Luu the loai moi
+    DB --> XL: Ket qua luu
+    XL --> UI: Thong bao them thanh cong
+
+else Sua the loai
+    Admin -> UI: Chon va sua ten the loai
+    UI -> XL: Gui thong tin cap nhat
+    XL -> DB: Cap nhat ten the loai
+    DB --> XL: Ket qua cap nhat
+    XL --> UI: Thong bao cap nhat thanh cong
+
+else Xoa the loai
+    Admin -> UI: Chon xoa the loai
+    UI -> XL: Gui yeu cau xoa
+    XL -> DB: Xoa the loai
+    DB --> XL: Ket qua xoa
+    XL --> UI: Thong bao xoa thanh cong
+
+else Gan the loai cho truyen
+    Admin -> UI: Chon truyen va the loai
+    UI -> XL: Gui yeu cau gan the loai
+    XL -> DB: Luu lien ket truyen - the loai
+    DB --> XL: Ket qua luu
+    XL --> UI: Thong bao gan thanh cong
+end
+
+UI --> Admin: Hien thi ket qua
+@enduml

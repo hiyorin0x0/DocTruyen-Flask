@@ -1,0 +1,51 @@
+
+@startuml
+title SEQUENCE DIAGRAM - QUAN LY TRUYEN
+
+actor Admin
+participant "Giao dien quan tri" as UI
+participant "He thong xu ly" as System
+database "Co so du lieu" as DB
+
+Admin -> UI: Mo chuc nang quan ly truyen
+UI -> System: Yeu cau danh sach truyen
+System -> DB: Lay danh sach truyen
+DB --> System: Tra ve danh sach
+System --> UI: Hien thi danh sach truyen
+UI --> Admin: Xem danh sach truyen
+
+alt Them truyen
+    Admin -> UI: Nhap thong tin truyen moi
+    UI -> System: Gui thong tin truyen
+    System -> DB: Luu truyen moi
+    DB --> System: Them thanh cong
+    System --> UI: Thong bao thanh cong
+    UI --> Admin: Hien thi ket qua
+
+else Sua truyen
+    Admin -> UI: Chon truyen can sua
+    Admin -> UI: Cap nhat thong tin
+    UI -> System: Gui thong tin cap nhat
+    System -> DB: Cap nhat truyen
+    DB --> System: Cap nhat thanh cong
+    System --> UI: Thong bao thanh cong
+    UI --> Admin: Hien thi ket qua
+
+else Xoa truyen
+    Admin -> UI: Chon xoa truyen
+    UI --> Admin: Yeu cau xac nhan xoa
+
+    alt Admin dong y xoa
+        Admin -> UI: Xac nhan xoa
+        UI -> System: Gui yeu cau xoa
+        System -> DB: Xoa truyen
+        DB --> System: Xoa thanh cong
+        System --> UI: Thong bao xoa thanh cong
+        UI --> Admin: Cap nhat danh sach truyen
+    else Admin huy xoa
+        Admin -> UI: Huy thao tac
+        UI --> Admin: Khong xoa truyen
+    end
+end
+
+@enduml
