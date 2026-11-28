@@ -7,3 +7,4 @@ python-dotenv==1.0.1
 psycopg2-binary==2.9.9
 Werkzeug==3.0.3
 Pillow==12.3.0
+selenium>=4.20.0
