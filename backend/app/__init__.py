@@ -77,8 +77,8 @@ def create_app(config_class=Config):
     def frontend_page(path=''):
         if path.startswith('api/') or not frontend.exists(): abort(404)
         if path and (frontend / path).is_file():
-            return send_from_directory(frontend, path)
+            return send_from_directory(frontend, path, max_age=0 if path in ('index.html', 'sw.js', 'manifest.webmanifest') else None)
         if path and '.' in path.rsplit('/',1)[-1]: abort(404)
-        return send_from_directory(frontend, 'index.html')
+        return send_from_directory(frontend, 'index.html', max_age=0)
 
     return app
