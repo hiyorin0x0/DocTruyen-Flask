@@ -1,0 +1,13 @@
+# BÁO CÁO LỖI (BUG REPORT) — TRẦN LÊ HUY (4651050099)
+- **Vai trò / Phạm vi:** Dev / Tester — Epic 3 (Chi tiết truyện, Danh sách chương & Trình đọc)
+- **Tổng số Bug phát hiện:** **7**
+
+| Mã Bug | Mã Jira | Mức độ | Mô tả lỗi | Các bước tái hiện | Nguyên nhân | Giải pháp khắc phục | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| **BUG-LH-01** | `PTPMCN-52` | **Medium** | Tìm nhanh chương bị lỗi khi chương không đặt tiêu đề phụ (title = null) | 1. Mở truyện có chương title=null<br>2. Nhập số vào ô tìm chương | Gọi trực tiếp chapter.title.toLowerCase() trên giá trị null | Dùng (chapter.title || '').toLowerCase() kết hợp số chương | **Done (Retest PASS)** |
+| **BUG-LH-02** | `UI-FIX` | **High** | Lật trang 3D ở chế độ Hai trang bị lộ mặt ngược của ảnh (backface) | 1. Bật chế độ Hai trang<br>2. Lật trang sang trang kế tiếp | Thuộc tính filter: drop-shadow trên .book-leaf phá vỡ transform-style: preserve-3d | Loại bỏ filter trên .book-leaf, đặt backface-visibility: hidden chuẩn cho mặt trước & sau | **Done (Retest PASS)** |
+| **BUG-LH-03** | `UI-FIX` | **Medium** | Xuất hiện dải tối / bóng đen ở gáy giữa chế độ đọc Hai trang | 1. Bật chế độ Hai trang trên Light Mode | Pseudo-element tạo bóng gáy sách quá đậm gây mất thẩm mỹ | Gỡ bỏ bóng gáy tối nhân tạo để 2 trang ghép liền mạch như sách thật | **Done (Retest PASS)** |
+| **BUG-LH-04** | `UI-FIX` | **High** | Chuyển tab trái/phải luôn chạy cùng 1 hướng animation trượt sang trái | 1. Bấm tab Xếp hạng rồi bấm ngược về Trang chủ | from.url trên root ActivatedRouteSnapshot trong Angular luôn rỗng [] | Duyệt đệ quy firstChild trong onViewTransitionCreated để tính đúng hướng nav-back / nav-forward | **Done (Retest PASS)** |
+| **BUG-LH-05** | `UI-FIX` | **Medium** | Chuyển từ Trang chủ sang Chi tiết truyện bị chớp viền nền đen quanh ảnh bìa | 1. Bấm vào thẻ truyện ở Trang chủ | Thẻ ảnh bìa có background tối tạm thời khi View Transition morph kích thước | Loại bỏ nền viền thừa trên khung ảnh bìa và đồng bộ view-transition-name sạch | **Done (Retest PASS)** |
+| **BUG-LH-06** | `UI-FIX` | **Low** | Cả quyển sách bị lật ở chế độ Đọc 1 trang thay vì cố định gáy sách | 1. Bật chế độ Từng trang và bấm lật | transform-origin đặt ở giữa (center) thay vì cạnh gáy sách | Đặt transform-origin về cạnh gáy sách (left/right tùy LTR/RTL) để chỉ tờ trang lật mượt | **Done (Retest PASS)** |
+| **BUG-LH-07** | `PTPMCN-26` | **Medium** | API cài đặt đọc cho phép nhập zoom vượt biên 200% trước khi chuẩn hóa | 1. Gửi PUT /api/settings với zoom=500 | Thiếu kiểm tra chặt khoảng [50..200] và kiểu int thuần (tránh bool) | Bổ sung validate type(value[key]) is int and 50 <= val <= 200 trong app/features.py | **Done (Retest PASS)** |

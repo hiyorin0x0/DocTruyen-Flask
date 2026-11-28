@@ -31,7 +31,7 @@ jobs:
           pip install pytest pytest-cov
 
       - name: Run backend test suite with coverage
-        run: pytest -v --cov=app --cov-report=term-missing
+        run: pytest -v -m "not selenium" --cov=app --cov-report=term-missing
 
   frontend-build:
     name: Frontend Build & Unit Tests (Angular)

@@ -1,0 +1,13 @@
+# BÁO CÁO LỖI (BUG REPORT) — LÊ MINH PHÁT (4651050197)
+- **Vai trò / Phạm vi:** Dev / Tester — Epic 4 (Thư viện cá nhân, Theo dõi, Lịch sử, Bình luận & Đánh giá)
+- **Tổng số Bug phát hiện:** **7**
+
+| Mã Bug | Mã Jira | Mức độ | Mô tả lỗi | Các bước tái hiện | Nguyên nhân | Giải pháp khắc phục | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| **BUG-MP-01** | `PTPMCN-54` | **Medium** | Lưu lịch sử đọc cho phép số trang âm hoặc lớn hơn tổng số trang chương | 1. Gửi PUT /api/library/history/:id với page=999 | Thiếu kiểm tra giới hạn 0 <= page <= len(chapter.images)-1 | Bổ sung validate biên số trang trong app/features.py, trả HTTP 400 khi sai | **Done (Retest PASS)** |
+| **BUG-MP-02** | `PTPMCN-30` | **High** | Xóa bình luận cha từng làm mất luôn toàn bộ bình luận trả lời (reply) phía dưới | 1. User A bình luận, User B trả lời<br>2. User A xóa bình luận | Xóa cứng bản ghi cha làm gãy liên kết parent_id của reply | Chuyển sang xóa mềm nội dung thành '[Bình luận đã được xóa]' giữ nguyên cấu trúc hội thoại | **Done (Retest PASS)** |
+| **BUG-MP-03** | `PTPMCN-31` | **Medium** | API đánh giá sao chấp nhận giá trị boolean True (Python xem True == 1) | 1. Gửi PUT /api/manga/:id/rating với score=true | Kiểm tra isinstance(score, int) không loại trừ bool trong Python | Dùng type(score) is not int để từ chối hoàn toàn kiểu boolean | **Done (Retest PASS)** |
+| **BUG-MP-04** | `PTPMCN-27` | **Low** | Nút Theo dõi chưa đồng bộ ngay trạng thái khi quay lại từ trang /follow | 1. Bỏ theo dõi ở /follow<br>2. Quay lại trang /comic/:id | Cache state phía client chưa refresh sau thao tác bỏ theo dõi | Cập nhật LibraryService phát tín hiệu reactive đồng bộ tức thì giữa các trang | **Done (Retest PASS)** |
+| **BUG-MP-05** | `UI-FIX` | **Low** | Khu vực bình luận trên Light Mode có màu chữ quá nhạt khó đọc | 1. Bật Light Mode<br>2. Cuộn xuống khu vực bình luận ở /comic/:id | Component comment dùng màu text cứng của Dark Mode | Bổ sung override biến màu trong [data-theme='light'] tại styles.scss | **Done (Retest PASS)** |
+| **BUG-MP-06** | `PTPMCN-29` | **Medium** | Mở trang /history khi chưa đăng nhập hiện màn hình trắng thay vì nhắc đăng nhập | 1. Đăng xuất<br>2. Mở trực tiếp /history | API trả 401 chưa được bắt để hiển thị giao diện nhắc đăng nhập | Bổ sung xử lý trạng thái chưa đăng nhập kèm nút chuyển sang /auth | **Done (Retest PASS)** |
+| **BUG-MP-07** | `PTPMCN-30` | **Low** | Gửi bình luận dài quá 2000 ký tự chưa có thông báo giới hạn ký tự trên UI | 1. Dán đoạn văn >2000 ký tự vào ô bình luận | Thiếu thuộc tính maxlength và bộ đếm ký tự ở textarea | Bổ sung maxlength='2000' trên UI đồng bộ với giới hạn backend | **Done (Retest PASS)** |
