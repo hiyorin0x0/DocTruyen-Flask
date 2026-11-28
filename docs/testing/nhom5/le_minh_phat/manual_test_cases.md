@@ -1,0 +1,26 @@
+# MANUAL TEST CASES — LÊ MINH PHÁT (4651050197)
+- **Vai trò / Phạm vi:** Dev / Tester — Epic 4 (Thư viện cá nhân, Theo dõi, Lịch sử, Bình luận & Đánh giá)
+- **Tổng số ca kiểm thử thủ công:** **20** (PASS: 20/20 — 100%)
+
+| Mã TC | Mã Jira | Tên ca kiểm thử | Điều kiện & Dữ liệu | Các bước thực hiện | Kết quả mong đợi | Thực tế | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| **TC-MP-01** | `PTPMCN-27` | Theo dõi truyện khi đã đăng nhập | Đang đăng nhập, mở /comic/:id | 1. Bấm nút Theo dõi | Nút chuyển sang 'Đang theo dõi', gọi PUT /api/library/follow/:id (200), đồng bộ DB | Đúng mong đợi | **PASS** |
+| **TC-MP-02** | `PTPMCN-27` | Bỏ theo dõi truyện | Đang theo dõi truyện ở /comic/:id | 1. Bấm nút Đang theo dõi để hủy | Trạng thái chuyển về 'Theo dõi', xóa khỏi danh sách /follow | Đúng mong đợi | **PASS** |
+| **TC-MP-03** | `PTPMCN-27` | Bấm Theo dõi khi chưa đăng nhập | Chưa đăng nhập | 1. Mở trang chi tiết truyện<br>2. Bấm Theo dõi | Yêu cầu đăng nhập hoặc chuyển hướng về trang /auth | Đúng mong đợi | **PASS** |
+| **TC-MP-04** | `PTPMCN-28` | Xem danh sách truyện đang theo dõi (/follow) | User A đã theo dõi 3 truyện | 1. Mở trang /follow | Hiển thị đủ 3 truyện kèm ảnh bìa, chương mới nhất và nút đọc nhanh | Đúng mong đợi | **PASS** |
+| **TC-MP-05** | `PTPMCN-28` | Cô lập dữ liệu Theo dõi giữa 2 tài khoản | User A theo dõi Truyện 1; User B chưa theo dõi gì | 1. Đăng xuất User A → đăng nhập User B<br>2. Mở /follow | Danh sách của User B hoàn toàn trống, không lộ dữ liệu của User A | Đúng mong đợi | **PASS** |
+| **TC-MP-06** | `PTPMCN-29` | Tự động lưu lịch sử đọc khi mở chương | Đang đăng nhập, mở Chương 1 trang 2 | 1. Đọc Chương 1 đến trang 2<br>2. Mở trang /history | Hiển thị đúng truyện, Chương 1 và mốc trang đang đọc | Đúng mong đợi | **PASS** |
+| **TC-MP-07** | `PTPMCN-29` | Bấm 'Đọc tiếp' từ trang Lịch sử mở đúng chương & trang cũ | Đã lưu lịch sử Chương 1 trang 2 | 1. Mở /history<br>2. Bấm vào truyện vừa đọc | Mở lại đúng Chương 1 tại vị trí trang 2 | Đúng mong đợi | **PASS** |
+| **TC-MP-08** | `PTPMCN-29` | Chặn lưu số trang vượt biên hoặc số âm | Chương có 6 trang (chỉ số 0..5) | 1. Gửi PUT /api/library/history/:id với page=-1 và page=999 | API từ chối bằng HTTP 400 'Trang đọc không hợp lệ' | Đúng mong đợi | **PASS** |
+| **TC-MP-09** | `PTPMCN-29` | Xóa một truyện khỏi lịch sử đọc | Trang /history có ít nhất 1 truyện | 1. Bấm nút Xóa trên mục lịch sử | Gọi DELETE /api/library/history/:id (204), mục biến mất và không hiện lại sau reload | Đúng mong đợi | **PASS** |
+| **TC-MP-10** | `PTPMCN-29` | Cập nhật lịch sử đưa truyện mới đọc nhất lên đầu | Đã đọc Truyện A trước, sau đó đọc Truyện B | 1. Mở trang /history | Truyện B hiển thị ở vị trí đầu tiên theo updated_at giảm dần | Đúng mong đợi | **PASS** |
+| **TC-MP-11** | `PTPMCN-30` | Đăng bình luận mới ở trang chi tiết truyện | Đang đăng nhập, mở /comic/:id | 1. Nhập nội dung bình luận hợp lệ<br>2. Bấm Gửi | HTTP 201, bình luận xuất hiện ngay kèm tên và avatar người đăng | Đúng mong đợi | **PASS** |
+| **TC-MP-12** | `PTPMCN-30` | Chặn bình luận rỗng hoặc chỉ chứa khoảng trắng | Đang ở khu vực bình luận | 1. Nhập '    ' rồi bấm Gửi | Nút gửi bị vô hiệu hóa / API trả HTTP 400 | Đúng mong đợi | **PASS** |
+| **TC-MP-13** | `PTPMCN-30` | Trả lời (Reply) bình luận của người khác | Có sẵn bình luận của User A | 1. Đăng nhập User B → bấm Trả lời dưới bài của A<br>2. Nhập nội dung → Gửi | Reply gắn đúng parent_id và hiển thị phân cấp dưới bình luận cha | Đúng mong đợi | **PASS** |
+| **TC-MP-14** | `PTPMCN-30` | Chỉnh sửa bình luận của chính mình | User A đã đăng bình luận | 1. Bấm Sửa → đổi nội dung → Lưu | Gọi PUT /api/comments/:id (204), nội dung mới cập nhật bền vững | Đúng mong đợi | **PASS** |
+| **TC-MP-15** | `PTPMCN-30` | Ngăn người khác sửa hoặc xóa bình luận của mình | User A đăng bài; User B gọi PUT/DELETE vào id bài của A | 1. Dùng token User B gọi sửa/xóa bình luận của User A | API chặn tuyệt đối bằng HTTP 403 Forbidden | Đúng mong đợi | **PASS** |
+| **TC-MP-16** | `PTPMCN-30` | Thích và bỏ thích (Like/Unlike) bình luận | Đang đăng nhập | 1. Bấm nút Thích → kiểm tra số lượt thích<br>2. Bấm lại lần nữa để bỏ thích | Số like tăng lên 1 rồi giảm về 0 chính xác, đồng bộ DB | Đúng mong đợi | **PASS** |
+| **TC-MP-17** | `PTPMCN-30` | Xóa bình luận của chính mình giữ nguyên reply con | User A có bình luận cha đã có reply của User B | 1. User A bấm Xóa bình luận của mình | Nội dung đổi thành '[Bình luận đã được xóa]', reply của B không bị mất | Đúng mong đợi | **PASS** |
+| **TC-MP-18** | `PTPMCN-31` | Đánh giá 1–5 sao và tính điểm trung bình chính xác | Truyện chưa có đánh giá | 1. User A chấm 5 sao<br>2. User B chấm 3 sao | Hiển thị điểm trung bình chính xác 4.0 (2 lượt đánh giá) | Đúng mong đợi | **PASS** |
+| **TC-MP-19** | `PTPMCN-31` | Chặn điểm đánh giá ngoài khoảng [1..5] | Gửi score=0 hoặc score=6 | 1. Gửi PUT /api/manga/:id/rating với score=0 và score=6 | API trả HTTP 400, không làm sai lệch điểm trung bình | Đúng mong đợi | **PASS** |
+| **TC-MP-20** | `PTPMCN-27` | Nhận và đánh dấu đã đọc thông báo chương mới | User theo dõi Truyện 1, sau đó Admin xuất bản Chương mới | 1. Bấm biểu tượng Chuông thông báo<br>2. Bấm Đánh dấu đã đọc | Hiển thị thông báo chương mới; đánh dấu đã đọc xong chấm đỏ unread biến mất | Đúng mong đợi | **PASS** |
